@@ -773,7 +773,7 @@
     const ctx = canvas.getContext("2d");
 
     const WIDTH = 1000;
-    const HEIGHT = 800;
+    const HEIGHT = 700; // bodyのCSSと合わせるため、アスペクト比 1000/700 を維持
 
     const COLOR_MAP = {
       RED: "rgb(255, 45, 85)",
@@ -961,7 +961,7 @@
         this.side_length = 225;
         const height = (this.side_length * Math.sqrt(3)) / 2;
         this.cx = WIDTH / 2;
-        this.cy = 370;
+        this.cy = 350; // キャンバス高さが700なので中央を350に調整
 
         this.zoomScale = 1.0;
         this.offsetX = 0;
@@ -1458,20 +1458,6 @@
         ctx.lineWidth = this.size > 8 ? 1.0 : 2.0;
         ctx.strokeStyle = "#111318";
         ctx.stroke();
-
-        // // ボール内にインデックス番号を描画
-        // let textColor = "#ffffff";
-        // if (color === COLOR_MAP["YELLOW"] || color === COLOR_MAP["WHITE"] || color === COLOR_MAP["ORANGE"]) {
-        //   textColor = "#111318";
-        // }
-
-        // // ボールの大きさに合わせて数字のフォントサイズを動的に調整
-        // const numFontSize = Math.max(7, Math.floor(this.ball_radius * 1.1));
-        // ctx.font = `bold ${numFontSize}px monospace`;
-        // ctx.fillStyle = textColor;
-        // ctx.textAlign = "center";
-        // ctx.textBaseline = "middle";
-        // ctx.fillText(index.toString(), x, y + 0.5); // Y座標の微調整
       }
     }
 
@@ -1590,9 +1576,24 @@
       }
     }
 
+    // ドラッグと回転操作用変数
     let isDragging = false;
+    let isRotatingRing = false;
     let startX = 0;
     let startY = 0;
+    let startLx = 0;
+    let startLy = 0;
+    let candidateRings = [];
+
+    // キャンバス座標をパズルのローカル描画座標（ズーム・オフセット前）に逆変換
+    function getLocalCoords(canvasX, canvasY) {
+      if (!puzzle) return { x: canvasX, y: canvasY };
+      const cx = puzzle.cx;
+      const cy = puzzle.cy;
+      const lx = (canvasX - puzzle.offsetX - cx) / puzzle.zoomScale + cx;
+      const ly = (canvasY - puzzle.offsetY - cy) / puzzle.zoomScale + cy;
+      return { x: lx, y: ly };
+    }
 
     canvas.addEventListener('mousedown', dragStart);
     canvas.addEventListener('mousemove', dragMove);
@@ -1606,7 +1607,9 @@
 
     function updateCanvasCursor() {
       if (!puzzle) return;
-      if (puzzle.zoomScale > 1.0) {
+      if (isRotatingRing) {
+        canvas.style.cursor = 'grabbing';
+      } else if (puzzle.zoomScale > 1.0) {
         canvas.style.cursor = isDragging ? 'grabbing' : 'grab';
       } else {
         canvas.style.cursor = 'default';
@@ -1614,8 +1617,9 @@
     }
 
     function dragStart(e) {
-      if (!puzzle || puzzle.zoomScale <= 1.0) return;
-      isDragging = true;
+      if (!puzzle) return;
+      if (puzzle.is_animating || puzzle.move_queue.length > 0) return;
+
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
       
@@ -1623,15 +1627,59 @@
       const scaleX = WIDTH / rect.width;
       const scaleY = HEIGHT / rect.height;
 
-      startX = (clientX - rect.left) * scaleX - puzzle.offsetX;
-      startY = (clientY - rect.top) * scaleY - puzzle.offsetY;
+      const canvasX = (clientX - rect.left) * scaleX;
+      const canvasY = (clientY - rect.top) * scaleY;
+
+      // ローカル空間座標を取得
+      const local = getLocalCoords(canvasX, canvasY);
+
+      // カラーボール（スロット）をクリックしたか判定
+      let clickedSlotIdx = -1;
+      let minD = Infinity;
+      const clickRadius = puzzle.ball_radius * 1.8; // クリック判定はボール半径より広めに設定
+      for (let i = 0; i < puzzle.slots.length; i++) {
+        const d = Math.hypot(puzzle.slots[i][0] - local.x, puzzle.slots[i][1] - local.y);
+        if (d < clickRadius && d < minD) {
+          minD = d;
+          clickedSlotIdx = i;
+        }
+      }
+
+      if (clickedSlotIdx !== -1) {
+        // ボールをクリックした場合はリングの円周ドラッグ回転モードを起動
+        isRotatingRing = true;
+        isDragging = false;
+        startLx = local.x;
+        startLy = local.y;
+        
+        // このボールが所属しているすべてのリングを候補に登録
+        candidateRings = [];
+        for (let axis of ["A", "B", "C"]) {
+          const [cx, cy] = puzzle.centers[axis];
+          for (let r_idx = 0; r_idx < puzzle.size; r_idx++) {
+            const ring_indices = puzzle.ring_groups[`${axis}_${r_idx}`];
+            if (ring_indices && ring_indices.includes(clickedSlotIdx)) {
+              candidateRings.push({ axis, r_idx, cx, cy });
+            }
+          }
+        }
+      } else {
+        // 通常の背景ドラッグ（ズーム表示中のスクロール用）
+        isRotatingRing = false;
+        if (puzzle.zoomScale > 1.0) {
+          isDragging = true;
+          startX = canvasX - puzzle.offsetX;
+          startY = canvasY - puzzle.offsetY;
+        }
+      }
 
       updateCanvasCursor();
       if (e.touches) e.preventDefault();
     }
 
     function dragMove(e) {
-      if (!isDragging || !puzzle) return;
+      if (!puzzle) return;
+      
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
 
@@ -1639,16 +1687,64 @@
       const scaleX = WIDTH / rect.width;
       const scaleY = HEIGHT / rect.height;
 
-      const currentX = (clientX - rect.left) * scaleX;
-      const currentY = (clientY - rect.top) * scaleY;
+      const canvasX = (clientX - rect.left) * scaleX;
+      const canvasY = (clientY - rect.top) * scaleY;
 
-      puzzle.offsetX = currentX - startX;
-      puzzle.offsetY = currentY - startY;
+      if (isRotatingRing) {
+        // リングの円周方向回転ドラッグ処理
+        const local = getLocalCoords(canvasX, canvasY);
+        const dx = local.x - startLx;
+        const dy = local.y - startLy;
+        const dragDist = Math.hypot(dx, dy);
 
-      const maxOffsetX = 450 * (puzzle.zoomScale - 1);
-      const maxOffsetY = 300 * (puzzle.zoomScale - 1);
-      puzzle.offsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, puzzle.offsetX));
-      puzzle.offsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, puzzle.offsetY));
+        // 一定以上のドラッグ距離で回転を検出
+        const triggerThreshold = Math.max(12, puzzle.ball_radius * 1.0);
+        if (dragDist > triggerThreshold && candidateRings.length > 0) {
+          let bestCandidate = null;
+          let maxProjection = -Infinity;
+          let bestDirection = 1;
+
+          for (let cand of candidateRings) {
+            // 回転中心からのドラッグ開始位置へのベクトル
+            const vx = startLx - cand.cx;
+            const vy = startLy - cand.cy;
+            const distToCenter = Math.hypot(vx, vy);
+            if (distToCenter === 0) continue;
+
+            // 円周上の反時計回り(CCW)接線方向ベクトル
+            const tx = -vy / distToCenter;
+            const ty = vx / distToCenter;
+
+            // ドラッグ移動量と接線方向ベクトルの内積（投影値）を算出
+            const proj = dx * tx + dy * ty;
+            const absProj = Math.abs(proj);
+
+            // 最もドラッグ方向が一致している（接線方向の移動量が大きい）リングを選択
+            if (absProj > maxProjection) {
+              maxProjection = absProj;
+              bestCandidate = cand;
+              // 正なら反時計回り(1)、負なら時計回り(-1)
+              bestDirection = proj > 0 ? 1 : -1;
+            }
+          }
+
+          if (bestCandidate && maxProjection > triggerThreshold * 0.7) {
+            // 回転をトリガー
+            rotate(bestCandidate.axis, bestCandidate.r_idx, bestDirection);
+            // 1ドラッグにつき1回転のみに制限
+            isRotatingRing = false;
+          }
+        }
+      } else if (isDragging) {
+        // ズーム時の通常移動処理
+        puzzle.offsetX = canvasX - startX;
+        puzzle.offsetY = canvasY - startY;
+
+        const maxOffsetX = 450 * (puzzle.zoomScale - 1);
+        const maxOffsetY = 300 * (puzzle.zoomScale - 1);
+        puzzle.offsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, puzzle.offsetX));
+        puzzle.offsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, puzzle.offsetY));
+      }
 
       updateCanvasCursor();
       if (e.touches) e.preventDefault();
@@ -1656,6 +1752,7 @@
 
     function dragEnd() {
       isDragging = false;
+      isRotatingRing = false;
       updateCanvasCursor();
     }
 
@@ -1829,7 +1926,6 @@
       }
     }
 
-    // ファイル保存時も整形済みの履歴ではなく生データを保持するため、moveHistoryオブジェクトをそのままエクスポート
     function saveToTxtFile() {
       const dataObj = createSaveDataObject();
       if (!dataObj) return;
@@ -1969,7 +2065,6 @@
       }
     }
 
-    // 入力シーケンスの共通パース用ヘルパー
     function parseSequenceString(input) {
       if (!input) return [];
       const moves = input.split(/\s+/);
@@ -1985,7 +2080,7 @@
         if (currentMap[baseMove]) {
           for (let i = 0; i < count; i++) {
             mappedMoves.push({
-              params: currentMap[baseMove], // [axis, ringIdx, dir]
+              params: currentMap[baseMove], 
               symbol: move
             });
           }
@@ -1994,7 +2089,6 @@
       return mappedMoves;
     }
 
-    // 「Run」ボタン: シーケンス全体を一括で最後まで連続再生する
     function playSequence() {
       if (puzzle.is_animating || puzzle.move_queue.length > 0) return;
       const inputEl = document.getElementById("sequenceInput");
@@ -2004,7 +2098,7 @@
       const parsed = parseSequenceString(input);
 
       if (parsed.length > 0) {
-        inputEl.value = ""; // 入力欄をクリア
+        inputEl.value = ""; 
         const firstMove = parsed.shift();
         puzzle.move_queue = parsed.map(m => m.params);
         puzzle.trigger_rotation(firstMove.params[0], firstMove.params[1], firstMove.params[2]);
@@ -2013,14 +2107,12 @@
       }
     }
 
-    // 「1 Step」ボタン: シーケンスを頭から1手だけ実行し、残りのシーケンス文字列を入力欄に残す
     function playNextStep() {
       if (puzzle.is_animating || puzzle.move_queue.length > 0) return;
       const inputEl = document.getElementById("sequenceInput");
       const input = inputEl.value.trim();
       if (!input) return;
 
-      // 各手の手順に分解して配列にする
       const rawMoves = input.split(/\s+/);
       if (rawMoves.length === 0 || rawMoves[0] === "") return;
 
@@ -2028,12 +2120,10 @@
       const parsedSingle = parseSequenceString(firstMoveStr);
 
       if (parsedSingle.length > 0) {
-        // 先頭の1手（ダブルターンなどの場合は連動キュー）を適用
         const firstMoveObj = parsedSingle.shift();
         puzzle.move_queue = parsedSingle.map(m => m.params);
         
-        // 実行完了後に残るテキストを再構築して入力欄に戻す
-        rawMoves.shift(); // 先頭の手を消費
+        rawMoves.shift(); 
         inputEl.value = rawMoves.join(" ");
 
         puzzle.trigger_rotation(firstMoveObj.params[0], firstMoveObj.params[1], firstMoveObj.params[2]);
@@ -2054,8 +2144,11 @@
       requestAnimationFrame(gameLoop);
     }
 
-    switchMode(3);
-    requestAnimationFrame(gameLoop);
+    window.onload = function() {
+      applyLocalization();
+      switchMode(3);
+      gameLoop();
+    };
 
   </script>
 </body>
