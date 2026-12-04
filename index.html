@@ -16,12 +16,10 @@
       --text-primary: #f3f4f6;
       --text-secondary: #94a3b8;
       --accent-blue: #3b82f6;
-      --accent-green: #10b981;
+      --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -49,23 +47,26 @@
       gap: 10px;
     }
 
-    .left-panel {
+    .left-panel, .controls {
       width: 100%;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
+    .panel-box {
+      width: 100%;
+      background: var(--bg-panel);
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
     /* モード選択タブ */
     .mode-selector {
-      width: 100%;
       display: flex;
       gap: 4px;
-      background: var(--bg-panel);
       padding: 4px;
-      border-radius: 10px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--border-subtle);
     }
 
     .mode-btn {
@@ -78,42 +79,26 @@
       color: var(--text-secondary);
       border-radius: 7px;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s, transform 0.08s;
+      transition: background 0.15s, color 0.15s;
       white-space: nowrap;
     }
+    .mode-btn:hover { color: var(--text-primary); background: var(--bg-surface); }
+    .mode-btn.active { background: var(--accent-blue); color: #fff; box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4); }
+    .mode-btn.utility-btn { flex: none; padding: 8px 12px; color: #60a5fa; }
+    .mode-btn.utility-btn:hover { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
 
-    .mode-btn:hover {
-      color: var(--text-primary);
-      background: var(--bg-surface);
-    }
-
-    .mode-btn.active {
-      background: var(--accent-blue);
-      color: white;
-      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
-    }
-
-    .mode-btn.utility-btn {
-      flex: 0 0 auto;
-      padding: 8px 12px;
-      color: #60a5fa;
-    }
-    .mode-btn.utility-btn:hover {
-      background: rgba(59, 130, 246, 0.18);
-      color: #93c5fd;
-    }
-
+    /* キャンバス領域 */
     .canvas-area {
       width: 100%;
       display: flex;
-      flex-direction: column;
+      justify-content: center;
       align-items: center;
       position: relative;
       border-radius: 14px;
       overflow: hidden;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
       border: 1px solid var(--border-strong);
-      background-color: #111520;
+      background: #111520;
     }
 
     canvas {
@@ -122,24 +107,18 @@
       display: block;
       aspect-ratio: 1000 / 700;
       touch-action: none;
-      transition: cursor 0.1s;
     }
 
-    /* キャンバス上のオーバーレイUI */
-    .canvas-overlay-top-left,
-    .canvas-overlay-top-right,
-    .canvas-overlay-bottom-left,
-    .canvas-overlay-bottom-right {
+    .canvas-overlay {
       position: absolute;
       display: flex;
       align-items: center;
       gap: 6px;
       z-index: 10;
     }
-    .canvas-overlay-top-left { top: 10px; left: 10px; flex-direction: column; align-items: stretch; }
-    .canvas-overlay-top-right { top: 10px; right: 10px; }
-    .canvas-overlay-bottom-left { bottom: 10px; left: 10px; pointer-events: none; }
-    .canvas-overlay-bottom-right { bottom: 10px; right: 10px; }
+    .overlay-tl { top: 10px; left: 10px; flex-direction: column; align-items: stretch; }
+    .overlay-bl { bottom: 10px; left: 10px; pointer-events: none; }
+    .overlay-br { bottom: 10px; right: 10px; }
 
     .overlay-btn {
       padding: 7px 12px;
@@ -159,27 +138,14 @@
       gap: 5px;
       transition: background 0.15s, border-color 0.15s, transform 0.08s;
     }
-    .overlay-btn:hover {
-      background: rgba(38, 46, 64, 0.92);
-      border-color: rgba(255, 255, 255, 0.28);
-    }
-    .overlay-btn:active {
-      transform: scale(0.96);
-    }
-    .overlay-btn.primary {
-      background: rgba(37, 99, 235, 0.88);
-      border-color: rgba(96, 165, 250, 0.45);
-    }
-    .overlay-btn.primary:hover {
-      background: rgba(29, 78, 216, 0.96);
-    }
+    .overlay-btn:hover { background: rgba(38, 46, 64, 0.92); border-color: rgba(255, 255, 255, 0.28); }
+    .overlay-btn:active { transform: scale(0.96); }
+    .overlay-btn.primary { background: rgba(37, 99, 235, 0.88); border-color: rgba(96, 165, 250, 0.45); }
+    .overlay-btn.primary:hover { background: rgba(29, 78, 216, 0.96); }
 
-    /* ステータスバッジ（手数・完成表示） */
     .status-pill {
       padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font: 700 12px var(--mono);
       color: #cbd5e1;
       background: rgba(15, 20, 30, 0.78);
       backdrop-filter: blur(6px);
@@ -187,11 +153,7 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 999px;
     }
-    .status-pill.solved {
-      color: #34d399;
-      border-color: rgba(52, 211, 153, 0.45);
-      background: rgba(6, 78, 59, 0.72);
-    }
+    .status-pill.solved { color: #34d399; border-color: rgba(52, 211, 153, 0.45); background: rgba(6, 78, 59, 0.72); }
 
     /* ズーム＆表示ツールバー */
     .toolbar-bar {
@@ -199,32 +161,11 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px 10px;
-      background: var(--bg-panel);
       padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      width: 100%;
     }
-    .zoom-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1 1 200px;
-      min-width: 0;
-    }
-    .toolbar-chips {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex: 0 0 auto;
-    }
-    .zoom-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      flex: none;
-    }
+    .zoom-group { display: flex; align-items: center; gap: 8px; flex: 1 1 200px; min-width: 0; }
+    .toolbar-chips { display: flex; align-items: center; gap: 6px; flex: none; }
+    .zoom-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); flex: none; }
     #zoomRange {
       flex: 1;
       min-width: 0;
@@ -233,24 +174,17 @@
       accent-color: var(--accent-blue);
       cursor: pointer;
       height: 5px;
-      background: #0d1017;
+      background: var(--bg-base);
       border-radius: 3px;
       outline: none;
     }
-    .zoom-val {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-primary);
-      min-width: 34px;
-      text-align: right;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      flex: none;
-    }
+    .zoom-val { font: 700 12px var(--mono); min-width: 34px; text-align: right; flex: none; }
+
     .tool-chip {
       padding: 6px 10px;
       font-size: 11px;
       font-weight: 700;
-      background-color: var(--bg-surface);
+      background: var(--bg-surface);
       color: var(--text-secondary);
       border: 1px solid var(--border-subtle);
       border-radius: 6px;
@@ -259,64 +193,28 @@
       transition: all 0.15s;
       text-align: center;
     }
-    .tool-chip:hover {
-      background-color: var(--bg-surface-hover);
-      color: var(--text-primary);
-      border-color: var(--border-strong);
-    }
-    .tool-chip.active {
-      background-color: rgba(59, 130, 246, 0.2);
-      color: #93c5fd;
-      border-color: rgba(59, 130, 246, 0.5);
-    }
+    .tool-chip:hover { background: var(--bg-surface-hover); color: var(--text-primary); border-color: var(--border-strong); }
+    .tool-chip.active { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border-color: rgba(59, 130, 246, 0.5); }
 
     @media (max-width: 540px) {
-      .toolbar-bar {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-        padding: 8px 10px;
-      }
-      .zoom-group {
-        flex: none;
-        width: 100%;
-      }
-      .toolbar-chips {
-        width: 100%;
-      }
-      .toolbar-chips .tool-chip {
-        flex: 1;
-      }
+      .toolbar-bar { flex-direction: column; align-items: stretch; padding: 8px 10px; }
+      .zoom-group, .toolbar-chips { flex: none; width: 100%; }
+      .toolbar-chips .tool-chip { flex: 1; }
     }
 
     /* コントロールパネル */
-    .controls {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    #dynamic-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    #dynamic-controls { display: flex; flex-direction: column; gap: 6px; }
 
     .control-row {
       display: flex;
       align-items: stretch;
       gap: 6px;
-      background: var(--bg-panel);
       padding: 6px;
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
     }
 
     .row-label {
       flex: 0 0 68px;
       display: flex;
-      flex-direction: column;
       justify-content: center;
       align-items: center;
       font-size: 11px;
@@ -324,143 +222,50 @@
       text-align: center;
       padding: 6px 4px;
       border-radius: 7px;
-      color: white;
-      letter-spacing: 0.02em;
+      color: #fff;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     }
     .row-label.A { background: linear-gradient(135deg, #ef4444, #b91c1c); }
     .row-label.B { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
     .row-label.C { background: linear-gradient(135deg, #10b981, #047857); }
 
-    .layers-grid {
-      flex: 1;
-      display: grid;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 2px;
-      min-width: 0;
-    }
-    .btn-group.stacked {
-      flex-direction: column;
-    }
+    .layers-grid { flex: 1; display: grid; gap: 4px; min-width: 0; }
+    .btn-group { display: flex; gap: 2px; min-width: 0; }
+    .btn-group.stacked { flex-direction: column; }
 
     button.move-btn {
       flex: 1;
       padding: 7px 2px;
-      font-size: 12px;
-      font-weight: 700;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font: 700 12px/1.1 var(--mono);
       border: 1px solid var(--border-subtle);
       background: var(--bg-surface);
       color: #e2e8f0;
       border-radius: 5px;
       cursor: pointer;
-      transition: background 0.1s, transform 0.06s, border-color 0.1s, color 0.1s;
+      transition: background 0.1s, transform 0.06s, border-color 0.1s;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       display: flex;
       justify-content: center;
       align-items: center;
       min-width: 0;
-      line-height: 1.1;
     }
-    button.move-btn:hover {
-      background: var(--bg-surface-hover);
-      border-color: rgba(255, 255, 255, 0.3);
-      color: #ffffff;
-    }
-    button.move-btn:active {
-      background: #141923;
-      transform: scale(0.95);
-    }
-
-    button.whole-cube {
-      background: rgba(217, 119, 6, 0.16);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #fbbf24;
-    }
-    button.whole-cube:hover {
-      background: rgba(217, 119, 6, 0.28);
-      border-color: #fbbf24;
-      color: #fef3c7;
-    }
-
-    .sequence-row {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      background: var(--bg-panel);
-      padding: 8px;
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-    }
-
-    #sequenceInput {
-      width: 100%;
-      padding: 8px 10px;
-      font-size: 13px;
-      background-color: var(--bg-base);
-      color: var(--text-primary);
-      border: 1px solid var(--border-strong);
-      border-radius: 7px;
-      outline: none;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    #sequenceInput:focus {
-      border-color: var(--accent-blue);
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
-    }
-
-    .sequence-btn-group {
-      display: flex;
-      gap: 6px;
-      width: 100%;
-    }
-
-    .play-btn, .step-btn {
-      padding: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      color: white;
-      border: none;
-      border-radius: 7px;
-      cursor: pointer;
-      transition: filter 0.15s, transform 0.06s;
-    }
-    .play-btn { flex: 1.5; background-color: #059669; }
-    .step-btn { flex: 1; background-color: #2563eb; }
-    .play-btn:hover, .step-btn:hover { filter: brightness(1.1); }
-    .play-btn:active, .step-btn:active { transform: scale(0.98); }
+    button.move-btn:hover { background: var(--bg-surface-hover); border-color: rgba(255, 255, 255, 0.3); color: #fff; }
+    button.move-btn:active { background: #141923; transform: scale(0.95); }
+    button.move-btn.compact { font-size: 11px; padding: 5px 2px; }
+    button.whole-cube { background: rgba(217, 119, 6, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #fbbf24; }
+    button.whole-cube:hover { background: rgba(217, 119, 6, 0.28); border-color: #fbbf24; color: #fef3c7; }
 
     .history-row {
-      width: 100%;
       display: flex;
       gap: 8px;
-      background: var(--bg-panel);
       padding: 7px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
       align-items: center;
       min-height: 38px;
       overflow: hidden;
     }
-
     .history-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
-    #historyDisplay {
-      flex: 1;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
-      color: var(--text-primary);
-      overflow-x: auto;
-      white-space: nowrap;
-      min-width: 0;
-      scrollbar-width: thin;
-    }
+    #historyDisplay { flex: 1; font: 13px var(--mono); overflow-x: auto; white-space: nowrap; min-width: 0; scrollbar-width: thin; }
 
     .copy-history-btn {
       flex: none;
@@ -471,17 +276,12 @@
       padding: 4px;
       border-radius: 5px;
       display: flex;
-      align-items: center;
-      justify-content: center;
       transition: color 0.15s, background 0.15s;
     }
-    .copy-history-btn:hover {
-      color: var(--text-primary);
-      background: var(--bg-surface);
-    }
+    .copy-history-btn:hover { color: var(--text-primary); background: var(--bg-surface); }
 
-    .action-row { width: 100%; display: flex; gap: 6px; }
-    .undo-btn, .clear-history-btn {
+    .action-row, .sequence-btn-group { width: 100%; display: flex; gap: 6px; }
+    .action-row button {
       flex: 1;
       padding: 8px;
       font-size: 12px;
@@ -490,20 +290,40 @@
       cursor: pointer;
       transition: background 0.15s;
     }
-    .undo-btn {
-      background-color: var(--bg-surface);
+    .undo-btn { background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-strong); }
+    .undo-btn:hover { background: var(--bg-surface-hover); }
+    .clear-history-btn { background: #272e3f; color: #cbd5e1; border: 1px solid var(--border-subtle); }
+    .clear-history-btn:hover { background: #333c52; color: #fff; }
+
+    .sequence-row { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+    #sequenceInput {
+      width: 100%;
+      padding: 8px 10px;
+      font: 13px var(--mono);
+      background: var(--bg-base);
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      outline: none;
     }
-    .undo-btn:hover { background-color: var(--bg-surface-hover); }
-    .clear-history-btn {
-      background-color: #272e3f;
-      color: #cbd5e1;
-      border: 1px solid var(--border-subtle);
-    }
-    .clear-history-btn:hover { background-color: #333c52; color: white; }
+    #sequenceInput:focus { border-color: var(--accent-blue); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
 
-    /* トースト通知 */
+    .play-btn, .step-btn {
+      padding: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: filter 0.15s, transform 0.06s;
+    }
+    .play-btn { flex: 1.5; background: #059669; }
+    .step-btn { flex: 1; background: #2563eb; }
+    .play-btn:hover, .step-btn:hover { filter: brightness(1.1); }
+    .play-btn:active, .step-btn:active { transform: scale(0.98); }
+
+    /* トースト＆モーダル */
     .toast {
       position: fixed;
       bottom: 18px;
@@ -524,16 +344,9 @@
       max-width: 90vw;
       text-align: center;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-    .toast.error {
-      border-color: rgba(239, 68, 68, 0.65);
-      color: #fecaca;
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.error { border-color: rgba(239, 68, 68, 0.65); color: #fecaca; }
 
-    /* モーダルダイアログ */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -557,7 +370,9 @@
       max-height: 90vh;
       overflow-y: auto;
     }
-    .modal-content h3 { margin-top: 0; color: var(--text-primary); font-size: 16px; }
+    .modal-content h3 { margin-top: 0; font-size: 16px; }
+    .modal-content p { font-size: 12px; color: var(--text-secondary); margin: 0 0 6px; }
+    .modal-content hr { border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0; }
     .modal-content input, .modal-content textarea {
       width: 100%;
       padding: 10px;
@@ -566,9 +381,8 @@
       border-radius: 8px;
       color: var(--text-primary);
       text-align: center;
-      font-size: 14px;
+      font: 14px var(--mono);
       margin-bottom: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .modal-content textarea { height: 100px; resize: none; text-align: left; }
     .modal-content button {
@@ -578,28 +392,23 @@
       border: none;
       cursor: pointer;
       font-size: 13px;
+      color: #fff;
     }
-    .modal-content .ok-btn { background-color: #2563eb; color: white; margin-right: 6px; }
-    .modal-content .cancel-btn { background-color: #475569; color: white; }
-
-    .save-load-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .save-load-grid .browser-btn { background-color: #10b981; color: white; }
-    .save-load-grid .browser-btn:hover { background-color: #059669; }
-    .browser-status { font-size: 11px; color: var(--text-secondary); margin-top: -6px; margin-bottom: 12px; }
+    .modal-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+    .modal-row button { flex: 1; }
+    .btn-blue { background: #2563eb; }
+    .btn-green { background: #10b981; }
+    .btn-purple { background: #8b5cf6; }
+    .btn-amber { background: #d97706; }
+    .btn-gray { background: #475569; }
+    .browser-status { font-size: 11px; color: var(--text-secondary); margin: -6px 0 12px; }
 
     @media (min-width: 900px) {
       body { padding: 16px; height: 100svh; overflow: hidden; }
       .container {
         max-width: 1280px;
-        width: 100%;
         height: 100%;
         max-height: 860px;
-        min-height: 0;
         flex-direction: row;
         align-items: stretch;
         gap: 20px;
@@ -610,11 +419,10 @@
         border: 1px solid var(--border-subtle);
       }
       .left-panel { flex: 1; min-width: 0; height: 100%; justify-content: space-between; }
-      .canvas-area { flex: 1; min-height: 0; justify-content: center; }
+      .canvas-area { flex: 1; min-height: 0; }
       canvas { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
       .controls { flex: 0 0 460px; height: 100%; overflow-y: auto; justify-content: center; padding-right: 4px; }
       .controls::-webkit-scrollbar { width: 6px; }
-      .controls::-webkit-scrollbar-track { background: transparent; }
       .controls::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 3px; }
       .controls::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
     }
@@ -624,25 +432,25 @@
 <body>
   <div class="container">
     <div class="left-panel">
-      <div class="mode-selector">
+      <div class="mode-selector panel-box">
         <button class="mode-btn" onclick="switchMode(2)" id="mode-2">2x2</button>
         <button class="mode-btn active" onclick="switchMode(3)" id="mode-3">3x3</button>
         <button class="mode-btn" onclick="switchMode(4)" id="mode-4">4x4</button>
         <button class="mode-btn" onclick="switchMode(5)" id="mode-5">5x5</button>
-        <button class="mode-btn" onclick="openCustomModal()" id="mode-custom" data-i18n="customN">NxN</button>
-        <button class="mode-btn utility-btn" onclick="openSaveLoadModal()" id="save-load-utility-btn" data-i18n="saveLoad" title="Save & Restore">💾</button>
+        <button class="mode-btn" onclick="openModal('customModal')" id="mode-custom" data-i18n="customN">NxN</button>
+        <button class="mode-btn utility-btn" onclick="openSaveLoadModal()" data-i18n="saveLoad" title="Save & Restore">💾</button>
       </div>
 
       <div class="canvas-area">
-        <div class="canvas-overlay-top-left">
+        <div class="canvas-overlay overlay-tl">
           <button class="overlay-btn primary" onclick="scramblePuzzle()" data-i18n="scramble">Scramble</button>
           <button class="overlay-btn" onclick="resetPuzzle()" data-i18n="reset">Reset</button>
         </div>
-        <div class="canvas-overlay-bottom-left">
+        <div class="canvas-overlay overlay-bl">
           <span class="status-pill" id="moveCountBadge">0 moves</span>
           <span class="status-pill solved" id="solvedBadge" style="display:none;" data-i18n="solved">✓ Solved</span>
         </div>
-        <div class="canvas-overlay-bottom-right">
+        <div class="canvas-overlay overlay-br">
           <button class="overlay-btn" id="copyImgBtn" onclick="copyCanvasImage()">
             <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -654,13 +462,12 @@
         <canvas id="puzzleCanvas"></canvas>
       </div>
 
-      <!-- ズーム＆表示設定バー -->
-      <div class="toolbar-bar">
+      <div class="toolbar-bar panel-box">
         <div class="zoom-group">
-          <span class="zoom-label" data-i18n="zoomLabel">🔍</span>
+          <span class="zoom-label">🔍</span>
           <input type="range" id="zoomRange" min="1" max="5" step="0.1" value="1" oninput="adjustZoom(this.value)">
           <span id="zoomVal" class="zoom-val">1.0x</span>
-          <button class="tool-chip" onclick="resetZoom()" data-i18n="zoomReset">1:1</button>
+          <button class="tool-chip" onclick="resetZoom()">1:1</button>
         </div>
         <div class="toolbar-chips">
           <button class="tool-chip active" id="toggle3DBtn" onclick="toggle3D()">3D</button>
@@ -673,8 +480,8 @@
     <div class="controls">
       <div id="dynamic-controls"></div>
 
-      <div class="history-row">
-        <div class="history-label" data-i18n="history">📜:</div>
+      <div class="history-row panel-box">
+        <div class="history-label">📜:</div>
         <div id="historyDisplay"></div>
         <button class="copy-history-btn" id="copyHistoryBtn" onclick="copyHistory()" title="Copy History">
           <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -689,7 +496,7 @@
         <button class="clear-history-btn" onclick="clearHistory()" data-i18n="clearHistory">Clear History</button>
       </div>
 
-      <div class="sequence-row">
+      <div class="sequence-row panel-box">
         <input type="text" id="sequenceInput">
         <div class="sequence-btn-group">
           <button class="play-btn" onclick="playSequence()" data-i18n="run">Run</button>
@@ -701,227 +508,168 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- N入力ダイアログ -->
+  <!-- N入力モーダル -->
   <div class="modal-overlay" id="customModal">
     <div class="modal-content">
       <h3 data-i18n="customNTitle">Enter cube size (N)</h3>
       <input type="number" id="customNInput" value="7" min="2" max="13">
-      <div>
-        <button class="ok-btn" onclick="submitCustomN()" data-i18n="ok">OK</button>
-        <button class="cancel-btn" onclick="closeCustomModal()" data-i18n="cancel">Cancel</button>
+      <div class="modal-row" style="margin-bottom:0;">
+        <button class="btn-blue" onclick="submitCustomN()" data-i18n="ok">OK</button>
+        <button class="btn-gray" onclick="closeModal('customModal')" data-i18n="cancel">Cancel</button>
       </div>
     </div>
   </div>
 
-  <!-- セーブ/ロード用モーダルダイアログ -->
+  <!-- セーブ/ロードモーダル -->
   <div class="modal-overlay" id="saveLoadModal">
     <div class="modal-content">
       <h3 data-i18n="saveLoadTitle">💾 Save & Restore</h3>
 
-      <p style="font-size: 12px; color: #94a3b8; margin-bottom: 8px;" data-i18n="browserSection">Save/Load to Browser LocalStorage</p>
-      <div class="save-load-grid">
-        <button class="browser-btn" onclick="saveToBrowser()" data-i18n="saveBrowserBtn">Save to Browser</button>
-        <button class="browser-btn" onclick="loadFromBrowser()" data-i18n="loadBrowserBtn">Load from Browser</button>
+      <p data-i18n="browserSection">Save/Load to Browser LocalStorage</p>
+      <div class="modal-row">
+        <button class="btn-green" onclick="saveToBrowser()" data-i18n="saveBrowserBtn">Save to Browser</button>
+        <button class="btn-green" onclick="loadFromBrowser()" data-i18n="loadBrowserBtn">Load from Browser</button>
       </div>
       <div class="browser-status" id="browserStatus">No saved data</div>
 
-      <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.08); margin: 14px 0;">
-
-      <p style="font-size: 12px; color: #94a3b8; margin-bottom: 6px;" data-i18n="fileSection">Save/Load as File (Recommended for Mobile)</p>
-      <div style="margin-bottom: 14px; display: flex; gap: 8px; justify-content: center;">
-        <button class="ok-btn" onclick="saveToTxtFile()" style="background-color: #10b981; flex: 1; margin: 0;" data-i18n="saveFileBtn">Save to .txt File</button>
-        <button class="ok-btn" onclick="triggerFileImport()" style="background-color: #8b5cf6; flex: 1; margin: 0;" data-i18n="loadFileBtn">Load from .txt File</button>
-        <input type="file" id="txtFileInput" accept=".txt" style="display: none;" onchange="importFromFile(event)">
+      <hr>
+      <p data-i18n="fileSection">Save/Load as File (Recommended for Mobile)</p>
+      <div class="modal-row">
+        <button class="btn-green" onclick="saveToTxtFile()" data-i18n="saveFileBtn">Save to .txt File</button>
+        <button class="btn-purple" onclick="$('txtFileInput').click()" data-i18n="loadFileBtn">Load from .txt File</button>
+        <input type="file" id="txtFileInput" accept=".txt" style="display:none;" onchange="importFromFile(event)">
       </div>
 
-      <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.08); margin: 14px 0;">
-
-      <p style="font-size: 12px; color: #94a3b8; margin-bottom: 6px;" data-i18n="codeSection">Import/Export via Text Code</p>
+      <hr>
+      <p data-i18n="codeSection">Import/Export via Text Code</p>
       <textarea id="saveCodeArea" spellcheck="false"></textarea>
-
-      <div style="margin-bottom: 14px; display: flex; gap: 6px; justify-content: center;">
-        <button class="ok-btn" onclick="exportToText()" style="background-color: #3b82f6; margin: 0;" data-i18n="exportCodeBtn">Export Code</button>
-        <button class="ok-btn" onclick="importFromText()" style="background-color: #d97706; margin: 0;" data-i18n="importCodeBtn">Import Code</button>
+      <div class="modal-row">
+        <button class="btn-blue" onclick="exportToText()" data-i18n="exportCodeBtn">Export Code</button>
+        <button class="btn-amber" onclick="importFromText()" data-i18n="importCodeBtn">Import Code</button>
       </div>
 
-      <div>
-        <button class="cancel-btn" onclick="closeSaveLoadModal()" data-i18n="close">Close</button>
-      </div>
+      <button class="btn-gray" onclick="closeModal('saveLoadModal')" data-i18n="close">Close</button>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // ローカライズ辞書と通知ユーティリティ
+    // ユーティリティ & ローカライズ ([en, ja] 形式)
     // =========================================================================
-    const i18nDict = {
-      en: {
-        title: "Speed Cube Simulator (N x N)",
-        customN: "NxN",
-        saveLoad: "💾",
-        scramble: "Scramble",
-        reset: "Reset",
-        image: "Image",
-        solved: "✓ Solved",
-        movesUnit: "moves",
-        labelsBtn: "Labels",
-        speedNormal: "Speed: 1x",
-        speedFast: "Speed: 2x",
-        history: "📜:",
-        undo: "Undo",
-        clearHistory: "Clear History",
-        sequencePlaceholder: "e.g., R U R' U' y L' (layers map dynamically)",
-        run: "Run",
-        step: "1 Step",
-        customNTitle: "Enter cube size (N: 2 - 13)",
-        ok: "OK",
-        cancel: "Cancel",
-        saveLoadTitle: "💾 Save & Restore",
-        browserSection: "Save/Load to Browser LocalStorage",
-        saveBrowserBtn: "Save to Browser",
-        loadBrowserBtn: "Load from Browser",
-        statusNoSave: "No saved data",
-        statusParseError: "Failed to parse saved data",
-        statusLastSaved: "Last saved: {date} ({size}x{size})",
-        fileSection: "Save/Load as File (Recommended for Mobile)",
-        saveFileBtn: "Save to .txt File",
-        loadFileBtn: "Load from .txt File",
-        codeSection: "Import/Export via Text Code",
-        codePlaceholder: "Paste save code here, or copy from here.",
-        exportCodeBtn: "Export Code",
-        importCodeBtn: "Import Code",
-        close: "Close",
-        alertInvalidN: "Please enter a valid number between 2 and 13.",
-        alertInvalidFormat: "Error: Invalid save data format.",
-        alertBrowserSaveSuccess: "Saved to browser!",
-        alertBrowserSaveFail: "Failed to save: ",
-        alertBrowserNoSave: "No saved data found in browser.",
-        alertBrowserLoadFail: "Failed to load: ",
-        alertFileSaveFail: "Failed to save file: ",
-        alertFileLoadFail: "Failed to import file: ",
-        alertFileError: "Error reading the file.",
-        alertExportSuccess: "Save code copied to clipboard!",
-        alertExportFail: "Failed to export: ",
-        alertImportPlaceholder: "Please enter a code to import.",
-        alertImportFail: "Failed to import code: ",
-        alertNoSequence: "No valid moves found in the sequence.",
-        alertImgCopySupport: "Image copy is not supported in this environment.",
-        axisA: "A (Top)",
-        axisB: "B (Left)",
-        axisC: "C (Right)",
-        zoomLabel: "🔍",
-        zoomReset: "1:1"
-      },
-      ja: {
-        title: "キューブシミュレーター (N x N)",
-        customN: "NxN",
-        saveLoad: "💾",
-        scramble: "シャッフル",
-        reset: "リセット",
-        image: "画像コピー",
-        solved: "✓ 完成",
-        movesUnit: "手",
-        labelsBtn: "ラベル",
-        speedNormal: "速度: 標準",
-        speedFast: "速度: 高速",
-        history: "📜:",
-        undo: "Undo",
-        clearHistory: "クリア",
-        sequencePlaceholder: "例: R U R' U' y L' (層は動的にマップ)",
-        run: "実行",
-        step: "1手進む",
-        customNTitle: "キューブサイズ (2〜13) を入力",
-        ok: "OK",
-        cancel: "キャンセル",
-        saveLoadTitle: "💾 保存と復元",
-        browserSection: "ブラウザの一時記憶(LocalStorage)への保存/ロード",
-        saveBrowserBtn: "ブラウザに一時保存",
-        loadBrowserBtn: "一時保存から読込",
-        statusNoSave: "保存履歴がありません",
-        statusParseError: "保存データの解析エラー",
-        statusLastSaved: "最終保存: {date} ({size}x{size})",
-        fileSection: "ファイルとして直接保存/読込 (スマホ推奨)",
-        saveFileBtn: ".txtファイルに保存",
-        loadFileBtn: ".txtファイルから読込",
-        codeSection: "外部テキスト（保存用コード）のインポート/エクスポート",
-        codePlaceholder: "ここにセーブデータを貼り付けるか、コピーしてください。",
-        exportCodeBtn: "コード書き出し",
-        importCodeBtn: "コードから読込",
-        close: "閉じる",
-        alertInvalidN: "2から13の間の正しい数値を入力してください。",
-        alertInvalidFormat: "エラー: 保存データの形式が正しくありません。",
-        alertBrowserSaveSuccess: "ブラウザに一時保存しました！",
-        alertBrowserSaveFail: "保存に失敗しました: ",
-        alertBrowserNoSave: "ブラウザに保存されたデータが見つかりません。",
-        alertBrowserLoadFail: "読み込みに失敗しました: ",
-        alertFileSaveFail: "ファイルの保存に失敗しました: ",
-        alertFileLoadFail: "ファイルの読込に失敗しました: ",
-        alertFileError: "ファイルの読み込み中にエラーが発生しました。",
-        alertExportSuccess: "セーブコードをクリップボードにコピーしました！",
-        alertExportFail: "エクスポートに失敗しました: ",
-        alertImportPlaceholder: "インポートするコードを入力してください。",
-        alertImportFail: "コードの読込に失敗しました: ",
-        alertNoSequence: "有効な回転記号が見つかりません。",
-        alertImgCopySupport: "この環境ではクリップボードへの画像コピーに非対応です。",
-        axisA: "A (上)",
-        axisB: "B (左)",
-        axisC: "C (右)",
-        zoomLabel: "🔍",
-        zoomReset: "1:1"
-      }
+    const $ = id => document.getElementById(id);
+    const LANG = (navigator.language || navigator.userLanguage || "en").startsWith("ja") ? 1 : 0;
+
+    const I18N = {
+      title: ["Speed Cube Simulator (N x N)", "キューブシミュレーター (N x N)"],
+      customN: ["NxN", "NxN"],
+      saveLoad: ["💾", "💾"],
+      scramble: ["Scramble", "シャッフル"],
+      reset: ["Reset", "リセット"],
+      image: ["Image", "画像コピー"],
+      solved: ["✓ Solved", "✓ 完成"],
+      movesUnit: ["moves", "手"],
+      labelsBtn: ["Labels", "ラベル"],
+      speedNormal: ["Speed: 1x", "速度: 標準"],
+      speedFast: ["Speed: 2x", "速度: 高速"],
+      undo: ["Undo", "Undo"],
+      clearHistory: ["Clear History", "クリア"],
+      sequencePlaceholder: ["e.g., R U R' U' y L' (layers map dynamically)", "例: R U R' U' y L' (層は動的にマップ)"],
+      run: ["Run", "実行"],
+      step: ["1 Step", "1手進む"],
+      customNTitle: ["Enter cube size (N: 2 - 13)", "キューブサイズ (2〜13) を入力"],
+      ok: ["OK", "OK"],
+      cancel: ["Cancel", "キャンセル"],
+      saveLoadTitle: ["💾 Save & Restore", "💾 保存と復元"],
+      browserSection: ["Save/Load to Browser LocalStorage", "ブラウザの一時記憶(LocalStorage)への保存/ロード"],
+      saveBrowserBtn: ["Save to Browser", "ブラウザに一時保存"],
+      loadBrowserBtn: ["Load from Browser", "一時保存から読込"],
+      statusNoSave: ["No saved data", "保存履歴がありません"],
+      statusParseError: ["Failed to parse saved data", "保存データの解析エラー"],
+      statusLastSaved: ["Last saved: {date} ({size}x{size})", "最終保存: {date} ({size}x{size})"],
+      fileSection: ["Save/Load as File (Recommended for Mobile)", "ファイルとして直接保存/読込 (スマホ推奨)"],
+      saveFileBtn: ["Save to .txt File", ".txtファイルに保存"],
+      loadFileBtn: ["Load from .txt File", ".txtファイルから読込"],
+      codeSection: ["Import/Export via Text Code", "外部テキスト（保存用コード）のインポート/エクスポート"],
+      codePlaceholder: ["Paste save code here, or copy from here.", "ここにセーブデータを貼り付けるか、コピーしてください。"],
+      exportCodeBtn: ["Export Code", "コード書き出し"],
+      importCodeBtn: ["Import Code", "コードから読込"],
+      close: ["Close", "閉じる"],
+      alertInvalidN: ["Please enter a valid number between 2 and 13.", "2から13の間の正しい数値を入力してください。"],
+      alertInvalidFormat: ["Error: Invalid save data format.", "エラー: 保存データの形式が正しくありません。"],
+      alertBrowserSaveSuccess: ["Saved to browser!", "ブラウザに一時保存しました！"],
+      alertBrowserSaveFail: ["Failed to save: ", "保存に失敗しました: "],
+      alertBrowserNoSave: ["No saved data found in browser.", "ブラウザに保存されたデータが見つかりません。"],
+      alertBrowserLoadFail: ["Failed to load: ", "読み込みに失敗しました: "],
+      alertFileSaveFail: ["Failed to save file: ", "ファイルの保存に失敗しました: "],
+      alertFileLoadFail: ["Failed to import file: ", "ファイルの読込に失敗しました: "],
+      alertFileError: ["Error reading the file.", "ファイルの読み込み中にエラーが発生しました。"],
+      alertExportSuccess: ["Save code copied to clipboard!", "セーブコードをクリップボードにコピーしました！"],
+      alertExportFail: ["Failed to export: ", "エクスポートに失敗しました: "],
+      alertImportPlaceholder: ["Please enter a code to import.", "インポートするコードを入力してください。"],
+      alertImportFail: ["Failed to import code: ", "コードの読込に失敗しました: "],
+      alertNoSequence: ["No valid moves found in the sequence.", "有効な回転記号が見つかりません。"],
+      alertImgCopySupport: ["Image copy is not supported in this environment.", "この環境ではクリップボードへの画像コピーに非対応です。"],
+      axisA: ["A (Top)", "A (上)"],
+      axisB: ["B (Left)", "B (左)"],
+      axisC: ["C (Right)", "C (右)"]
     };
 
-    const currentLang = (navigator.language || navigator.userLanguage || 'en').startsWith('ja') ? 'ja' : 'en';
-    function getI18nText(key) {
-      return i18nDict[currentLang][key] || i18nDict['en'][key] || "";
-    }
+    const t = key => (I18N[key] ? I18N[key][LANG] : "");
 
     let toastTimer = null;
-    function showToast(message, isError = false) {
-      const el = document.getElementById("toast");
-      el.textContent = message;
+    function showToast(msg, isError = false) {
+      const el = $("toast");
+      el.textContent = msg;
       el.classList.toggle("error", isError);
       el.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+    }
+
     function applyLocalization() {
-      document.documentElement.lang = currentLang;
-      document.title = getI18nText('title');
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        const text = getI18nText(key);
-        if (text) {
-          const textNode = Array.from(el.childNodes).find(node => node.nodeType === Node.TEXT_NODE);
-          if (textNode) textNode.nodeValue = text;
-          else el.textContent = text;
-        }
+      document.documentElement.lang = LANG ? "ja" : "en";
+      document.title = t("title");
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const txt = t(el.dataset.i18n);
+        if (txt) el.textContent = txt;
       });
-      const seqInput = document.getElementById('sequenceInput');
-      if (seqInput) seqInput.placeholder = getI18nText('sequencePlaceholder');
-      const codeArea = document.getElementById('saveCodeArea');
-      if (codeArea) codeArea.placeholder = getI18nText('codePlaceholder');
+      $("sequenceInput").placeholder = t("sequencePlaceholder");
+      $("saveCodeArea").placeholder = t("codePlaceholder");
     }
 
     // =========================================================================
-    // キャンバス・状態管理
+    // グローバル状態・定数
     // =========================================================================
-    const canvas = document.getElementById("puzzleCanvas");
+    const canvas = $("puzzleCanvas");
     const ctx = canvas.getContext("2d");
-
-    const WIDTH = 1000;
-    const HEIGHT = 700;
-    let currentDpr = 1;
-
-    // 右上隅の3Dウィジェット領域（キャンバス論理座標 1000x700）
+    const WIDTH = 1000, HEIGHT = 700;
     const CUBE3D_BOX = { x: 804, y: 12, w: 184, h: 184 };
-    const DEFAULT_3D_YAW = -0.62;
-    const DEFAULT_3D_PITCH = 0.50;
+    const DEFAULT_3D = { yaw: -0.62, pitch: 0.50 };
 
-    let show3D = true;
-    let camYaw = DEFAULT_3D_YAW;
-    let camPitch = DEFAULT_3D_PITCH;
+    const COLOR_MAP = {
+      RED: "#ff335c", ORANGE: "#ff8811", BLUE: "#1d74ff",
+      GREEN: "#00d455", YELLOW: "#ffe01a", WHITE: "#f4f6fb"
+    };
+    const AXES = ["A", "B", "C"];
+
+    let currentDpr = 1;
+    let show3D = true, showLabels = true, fastMode = false;
+    let camYaw = DEFAULT_3D.yaw, camPitch = DEFAULT_3D.pitch;
+    let currentMode = 3, puzzle = null;
+    let moveHistory = [], currentMovesMap = {}, reverseMovesMap = {};
 
     function setupCanvasResolution() {
       currentDpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -929,217 +677,132 @@
       canvas.height = Math.round(HEIGHT * currentDpr);
     }
     setupCanvasResolution();
-    window.addEventListener('resize', setupCanvasResolution);
+    window.addEventListener("resize", setupCanvasResolution);
 
-    const COLOR_MAP = {
-      RED: "#ff335c",
-      ORANGE: "#ff8811",
-      BLUE: "#1d74ff",
-      GREEN: "#00d455",
-      YELLOW: "#ffe01a",
-      WHITE: "#f4f6fb"
-    };
-
-    let moveHistory = [];
-    let puzzle = null;
-    let currentMode = 3;
-    let showLabels = true;
-    let fastMode = false;
-
+    // =========================================================================
+    // 回転記号・履歴管理
+    // =========================================================================
     function getLayerLabels(N, axis) {
-      const labels = [];
-      const mid = Math.floor(N / 2);
-      const isOdd = N % 2 !== 0;
-
-      let rChar = "R", lChar = "L", mChar = "M";
-      if (axis === "A") { rChar = "U"; lChar = "D"; mChar = "E"; }
-      if (axis === "B") { rChar = "F"; lChar = "B"; mChar = "S"; }
-
-      const rLower = rChar.toLowerCase();
-      const lLower = lChar.toLowerCase();
-
-      for (let r = 0; r < N; r++) {
-        if (r === 0) labels.push(rChar);
-        else if (r === N - 1) labels.push(lChar);
-        else if (isOdd && r === mid) labels.push(mChar);
-        else if (r < mid) labels.push(r === 1 ? rLower : `${r}${rLower}`);
-        else {
-          const distToLeft = N - 1 - r;
-          labels.push(distToLeft === 1 ? lLower : `${distToLeft}${lLower}`);
-        }
-      }
-      return labels;
+      const mid = Math.floor(N / 2), isOdd = N % 2 !== 0;
+      const [rC, lC, mC] = axis === "A" ? ["U", "D", "E"] : axis === "B" ? ["F", "B", "S"] : ["R", "L", "M"];
+      return Array.from({ length: N }, (_, r) => {
+        if (r === 0) return rC;
+        if (r === N - 1) return lC;
+        if (isOdd && r === mid) return mC;
+        if (r < mid) return r === 1 ? rC.toLowerCase() : `${r}${rC.toLowerCase()}`;
+        const d = N - 1 - r;
+        return d === 1 ? lC.toLowerCase() : `${d}${lC.toLowerCase()}`;
+      });
     }
 
-    function generateMovesMap(N) {
-      const map = {};
-      for (const axis of ["A", "B", "C"]) {
-        const labels = getLayerLabels(N, axis);
-        for (let r = 0; r < N; r++) {
-          const sym = labels[r];
-          const isUFR = /[UFRufr]$/.test(sym);
-          if (isUFR) {
-            map[sym] = [axis, r, 1];
-            map[`${sym}'`] = [axis, r, -1];
-          } else {
-            map[sym] = [axis, r, -1];
-            map[`${sym}'`] = [axis, r, 1];
-          }
-        }
-        const allSym = axis === "A" ? "y" : (axis === "B" ? "z" : "x");
-        map[allSym] = [axis, "ALL", 1];
-        map[`${allSym}'`] = [axis, "ALL", -1];
-      }
-      return map;
-    }
-
-    function formatHistory(history) {
-      if (history.length === 0) return "";
-      const formatted = [];
-      let currentMove = history[0];
-      let count = 1;
-
-      const appendMove = (move, cnt) => {
-        if (cnt === 1) return move;
-        if (cnt === 2) return (move.endsWith("'") ? move.slice(0, -1) : move) + "2";
-        return move + cnt;
+    function rebuildMovesMaps(N) {
+      currentMovesMap = {};
+      reverseMovesMap = {};
+      const reg = (sym, axis, r, dir) => {
+        currentMovesMap[sym] = [axis, r, dir];
+        reverseMovesMap[`${axis}_${r}_${dir}`] = sym;
       };
-
-      for (let i = 1; i < history.length; i++) {
-        if (history[i] === currentMove) count++;
-        else {
-          formatted.push(appendMove(currentMove, count));
-          currentMove = history[i];
-          count = 1;
-        }
+      for (const axis of AXES) {
+        const labels = getLayerLabels(N, axis);
+        labels.forEach((sym, r) => {
+          const isUFR = /[UFRufr]$/.test(sym);
+          reg(sym, axis, r, isUFR ? 1 : -1);
+          reg(`${sym}'`, axis, r, isUFR ? -1 : 1);
+        });
+        const allSym = axis === "A" ? "y" : axis === "B" ? "z" : "x";
+        reg(allSym, axis, "ALL", 1);
+        reg(`${allSym}'`, axis, "ALL", -1);
       }
-      formatted.push(appendMove(currentMove, count));
-      return formatted.join(" ");
     }
 
-    function getMoveSymbol(size, axis, ringIdx, dir) {
-      const map = generateMovesMap(size);
-      for (const [symbol, params] of Object.entries(map)) {
-        if (params[0] === axis && params[1] === ringIdx && params[2] === dir) return symbol;
+    function formatHistory(hist) {
+      if (!hist.length) return "";
+      const out = [];
+      const push = (m, c) => out.push(c === 1 ? m : c === 2 ? (m.endsWith("'") ? m.slice(0, -1) : m) + "2" : m + c);
+      let cur = hist[0], cnt = 1;
+      for (let i = 1; i < hist.length; i++) {
+        if (hist[i] === cur) cnt++;
+        else { push(cur, cnt); cur = hist[i]; cnt = 1; }
       }
-      return "";
+      push(cur, cnt);
+      return out.join(" ");
     }
 
-    function updateStatusBadges() {
-      const moveBadge = document.getElementById("moveCountBadge");
-      const solvedBadge = document.getElementById("solvedBadge");
-      const formatted = formatHistory(moveHistory);
-      const count = formatted ? formatted.split(" ").length : 0;
-      moveBadge.textContent = `${count} ${getI18nText('movesUnit')}`;
-      solvedBadge.style.display = (puzzle && moveHistory.length > 0 && puzzle.isSolved()) ? "inline-flex" : "none";
+    function renderHistory() {
+      const display = $("historyDisplay");
+      const text = formatHistory(moveHistory);
+      display.textContent = text;
+      display.scrollLeft = display.scrollWidth;
+      const count = text ? text.split(" ").length : 0;
+      $("moveCountBadge").textContent = `${count} ${t("movesUnit")}`;
+      $("solvedBadge").style.display = (puzzle && moveHistory.length > 0 && puzzle.isSolved()) ? "inline-flex" : "none";
     }
 
     function addMoveToHistory(axis, ringIdx, dir) {
-      const symbol = getMoveSymbol(currentMode, axis, ringIdx, dir);
-      if (symbol) {
-        moveHistory.push(symbol);
-        const display = document.getElementById("historyDisplay");
-        display.textContent = formatHistory(moveHistory);
-        display.scrollLeft = display.scrollWidth;
-        updateStatusBadges();
-      }
+      const sym = reverseMovesMap[`${axis}_${ringIdx}_${dir}`];
+      if (sym) { moveHistory.push(sym); renderHistory(); }
     }
 
     function clearHistory() {
       moveHistory = [];
-      document.getElementById("historyDisplay").textContent = "";
       if (puzzle) puzzle.state_history = [];
-      updateStatusBadges();
+      renderHistory();
     }
 
     async function copyHistory() {
-      const textToCopy = document.getElementById("historyDisplay").textContent;
-      if (!textToCopy) return;
+      const text = $("historyDisplay").textContent;
+      if (!text) return;
       try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(textToCopy);
-        } else {
-          const ta = document.createElement("textarea");
-          ta.value = textToCopy;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-        }
-        const btn = document.getElementById("copyHistoryBtn");
-        btn.style.color = "#34d399";
-        setTimeout(() => btn.style.color = "", 1200);
-      } catch (err) {}
+        await copyText(text);
+        $("copyHistoryBtn").style.color = "#34d399";
+        setTimeout(() => ($("copyHistoryBtn").style.color = ""), 1200);
+      } catch {}
     }
 
     function copyCanvasImage() {
-      if (!navigator.clipboard || !window.isSecureContext) {
-        showToast(getI18nText('alertImgCopySupport'), true);
-        return;
-      }
-      const btn = document.getElementById('copyImgBtn');
-      const originalHTML = btn.innerHTML;
-      canvas.toBlob(async (blob) => {
+      if (!navigator.clipboard || !window.isSecureContext) return showToast(t("alertImgCopySupport"), true);
+      const btn = $("copyImgBtn"), orig = btn.innerHTML;
+      canvas.toBlob(async blob => {
         if (!blob) return;
         try {
-          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-          btn.innerHTML = '✓ Copied';
-          btn.style.backgroundColor = 'rgba(5, 150, 105, 0.9)';
-          setTimeout(() => {
-            btn.innerHTML = originalHTML;
-            btn.style.backgroundColor = '';
-          }, 1800);
-        } catch (err) {
-          btn.innerHTML = '❌ Failed';
-          btn.style.backgroundColor = 'rgba(220, 38, 38, 0.9)';
-          setTimeout(() => {
-            btn.innerHTML = originalHTML;
-            btn.style.backgroundColor = '';
-          }, 1800);
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+          btn.innerHTML = "✓ Copied";
+          btn.style.backgroundColor = "rgba(5, 150, 105, 0.9)";
+        } catch {
+          btn.innerHTML = "❌ Failed";
+          btn.style.backgroundColor = "rgba(220, 38, 38, 0.9)";
         }
-      }, 'image/png');
+        setTimeout(() => { btn.innerHTML = orig; btn.style.backgroundColor = ""; }, 1800);
+      }, "image/png");
     }
 
-    function toggle3D() {
-      show3D = !show3D;
-      document.getElementById("toggle3DBtn").classList.toggle("active", show3D);
-    }
-
-    function toggleLabels() {
-      showLabels = !showLabels;
-      document.getElementById("toggleLabelsBtn").classList.toggle("active", showLabels);
-    }
-
+    function toggle3D() { show3D = !show3D; $("toggle3DBtn").classList.toggle("active", show3D); }
+    function toggleLabels() { showLabels = !showLabels; $("toggleLabelsBtn").classList.toggle("active", showLabels); }
     function toggleSpeed() {
       fastMode = !fastMode;
-      const btn = document.getElementById("toggleSpeedBtn");
+      const btn = $("toggleSpeedBtn");
       btn.classList.toggle("active", fastMode);
-      btn.textContent = getI18nText(fastMode ? 'speedFast' : 'speedNormal');
+      btn.textContent = t(fastMode ? "speedFast" : "speedNormal");
       if (puzzle) puzzle.anim_duration = fastMode ? 95 : 190;
     }
 
     // =========================================================================
-    // 軽量3Dキューブ描画（正射影 + 背面カリング + O(1)スラブ分割）
+    // 軽量3Dキューブ描画（全6面を共通テーブルで統一処理）
     // =========================================================================
-    // 座標系: +X=R(C軸 r=0), +Y=U(A軸 r=0), +Z=F(B軸 r=0)
-    // 各面の法線と、2Dスロット (r1, r2) への対応定義
+    // axes: [固定軸, r1軸, r2軸], ci: [固定座標idx, r1座標idx, r2座標idx]
     const CUBE_FACES = [
-      { id: "R", n: [1, 0, 0],  off: 0, fixedAxis: "C", fixedR: 0 },
-      { id: "L", n: [-1, 0, 0], off: 1, fixedAxis: "C", fixedR: -1 },
-      { id: "U", n: [0, 1, 0],  off: 2, fixedAxis: "A", fixedR: 0 },
-      { id: "D", n: [0, -1, 0], off: 3, fixedAxis: "A", fixedR: -1 },
-      { id: "F", n: [0, 0, 1],  off: 4, fixedAxis: "B", fixedR: 0 },
-      { id: "B", n: [0, 0, -1], off: 5, fixedAxis: "B", fixedR: -1 }
+      { n: [1, 0, 0],  off: 0, val:  1, fixedR:  0, axes: ["C", "A", "B"], ci: [0, 1, 2] }, // R
+      { n: [-1, 0, 0], off: 1, val: -1, fixedR: -1, axes: ["C", "A", "B"], ci: [0, 1, 2] }, // L
+      { n: [0, 1, 0],  off: 2, val:  1, fixedR:  0, axes: ["A", "B", "C"], ci: [1, 2, 0] }, // U
+      { n: [0, -1, 0], off: 3, val: -1, fixedR: -1, axes: ["A", "B", "C"], ci: [1, 2, 0] }, // D
+      { n: [0, 0, 1],  off: 4, val:  1, fixedR:  0, axes: ["B", "C", "A"], ci: [2, 0, 1] }, // F
+      { n: [0, 0, -1], off: 5, val: -1, fixedR: -1, axes: ["B", "C", "A"], ci: [2, 0, 1] }  // B
     ];
 
     function drawMini3DCube(ctx, puz) {
       const { x: bx, y: by, w: bw, h: bh } = CUBE3D_BOX;
-      const cx = bx + bw / 2;
-      const cy = by + bh / 2;
-      const scale = bw * 0.275;
-      const N = puz.size;
+      const cx = bx + bw / 2, cy = by + bh / 2, scale = bw * 0.275, N = puz.size;
 
-      // 背景パネル（半透明ガラス風）
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(bx, by, bw, bh, 12);
@@ -1149,186 +812,107 @@
       ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
       ctx.stroke();
 
-      // カメラ回転の三角関数を事前計算
       const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
       const cosP = Math.cos(camPitch), sinP = Math.sin(camPitch);
 
-      // 点 (x,y,z) にアニメーション回転とカメラ回転を適用
-      const transformPt = (x, y, z, rotAxis, cosR, sinR) => {
-        if (rotAxis === "C") { // X軸周り
-          const ty = y * cosR - z * sinR;
-          z = y * sinR + z * cosR;
-          y = ty;
-        } else if (rotAxis === "A") { // Y軸周り
-          const tx = x * cosR + z * sinR;
-          z = -x * sinR + z * cosR;
-          x = tx;
-        } else if (rotAxis === "B") { // Z軸周り
-          const tx = x * cosR - y * sinR;
-          y = x * sinR + y * cosR;
-          x = tx;
-        }
-        const x1 = x * cosY + z * sinY;
-        const z1 = -x * sinY + z * cosY;
-        const y2 = y * cosP - z1 * sinP;
-        const z2 = y * sinP + z1 * cosP;
+      const project = (x, y, z, rotAxis, cosR, sinR) => {
+        if (rotAxis === "C") [y, z] = [y * cosR - z * sinR, y * sinR + z * cosR];
+        else if (rotAxis === "A") [x, z] = [x * cosR + z * sinR, -x * sinR + z * cosR];
+        else if (rotAxis === "B") [x, y] = [x * cosR - y * sinR, x * sinR + y * cosR];
+        const x1 = x * cosY + z * sinY, z1 = -x * sinY + z * cosY;
+        const y2 = y * cosP - z1 * sinP, z2 = y * sinP + z1 * cosP;
         return [cx + x1 * scale, cy - y2 * scale, z2];
       };
 
-      const drawPoly = (pts, fill, stroke, lineW) => {
+      const drawQuad = (pts, fill, stroke, lw = 0.8) => {
         ctx.beginPath();
         ctx.moveTo(pts[0][0], pts[0][1]);
-        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        for (let i = 1; i < 4; i++) ctx.lineTo(pts[i][0], pts[i][1]);
         ctx.closePath();
         ctx.fillStyle = fill;
         ctx.fill();
-        if (stroke) {
-          ctx.strokeStyle = stroke;
-          ctx.lineWidth = lineW || 0.7;
-          ctx.stroke();
-        }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
       };
 
-      // 直方体スラブ [x0..x1, y0..y1, z0..z1] と、その表面上のステッカーを描画
-      // rRanges = { A:[rMin,rMax], B:[rMin,rMax], C:[rMin,rMax] }
       const drawSlab = (rRanges, rotAxis, rotAngle) => {
         const cosR = rotAngle ? Math.cos(rotAngle) : 1;
         const sinR = rotAngle ? Math.sin(rotAngle) : 0;
-
-        // 層インデックス r (0..N-1) は座標 [1 - 2*(r+1)/N, 1 - 2*r/N]
-        const x1 = 1 - (2 * rRanges.C[0]) / N, x0 = 1 - (2 * (rRanges.C[1] + 1)) / N;
-        const y1 = 1 - (2 * rRanges.A[0]) / N, y0 = 1 - (2 * (rRanges.A[1] + 1)) / N;
-        const z1 = 1 - (2 * rRanges.B[0]) / N, z0 = 1 - (2 * (rRanges.B[1] + 1)) / N;
-
+        const bounds = {
+          C: [1 - (2 * (rRanges.C[1] + 1)) / N, 1 - (2 * rRanges.C[0]) / N],
+          A: [1 - (2 * (rRanges.A[1] + 1)) / N, 1 - (2 * rRanges.A[0]) / N],
+          B: [1 - (2 * (rRanges.B[1] + 1)) / N, 1 - (2 * rRanges.B[0]) / N]
+        };
         const pad = (2 / N) * (N > 8 ? 0.06 : 0.09);
+        const hp = puz.hoverPreview;
 
-        for (const face of CUBE_FACES) {
-          const [nx, ny, nz] = face.n;
-          // 法線のZ成分（カメラ手前向きか）で背面カリング
-          const tn = transformPt(nx, ny, nz, rotAxis, cosR, sinR);
-          if (tn[2] <= 0.001) continue;
+        for (const f of CUBE_FACES) {
+          if (project(f.n[0], f.n[1], f.n[2], rotAxis, cosR, sinR)[2] <= 0.001) continue;
 
-          // スラブの該当面4頂点（黒いプラスチック本体）
-          let corners;
-          if (face.id === "R") corners = [[x1, y1, z1], [x1, y1, z0], [x1, y0, z0], [x1, y0, z1]];
-          else if (face.id === "L") corners = [[x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [x0, y0, z0]];
-          else if (face.id === "U") corners = [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]];
-          else if (face.id === "D") corners = [[x0, y0, z1], [x1, y0, z1], [x1, y0, z0], [x0, y0, z0]];
-          else if (face.id === "F") corners = [[x0, y1, z1], [x1, y1, z1], [x1, y0, z1], [x0, y0, z1]];
-          else corners = [[x1, y1, z0], [x0, y1, z0], [x0, y0, z0], [x1, y0, z0]];
+          const [a0, a1, a2] = f.axes;
+          const [c0, c1, c2] = f.ci;
+          const b0 = bounds[a0][f.val > 0 ? 1 : 0];
+          const [min1, max1] = bounds[a1], [min2, max2] = bounds[a2];
 
-          const projCorners = corners.map(c => transformPt(c[0], c[1], c[2], rotAxis, cosR, sinR));
-          drawPoly(projCorners, "#0d111a", "rgba(255,255,255,0.12)", 0.8);
+          const makePt = (v0, v1, v2) => {
+            const p = [0, 0, 0];
+            p[c0] = v0; p[c1] = v1; p[c2] = v2;
+            return project(p[0], p[1], p[2], rotAxis, cosR, sinR);
+          };
 
-          // このスラブ面がキューブの外表面でなければ（回転時の切り口なら）黒塗りのみで終了
-          const targetR = face.fixedR === -1 ? N - 1 : 0;
-          const fixedRange = rRanges[face.fixedAxis];
-          if (targetR < fixedRange[0] || targetR > fixedRange[1]) continue;
+          // スラブ本体面
+          drawQuad([
+            makePt(b0, min1, min2), makePt(b0, min1, max2),
+            makePt(b0, max1, max2), makePt(b0, max1, min2)
+          ], "#0d111a", "rgba(255,255,255,0.12)");
 
-          // 外表面のステッカー群を描画
-          const hp = puz.hoverPreview;
-          if (face.id === "R" || face.id === "L") {
-            const xVal = face.id === "R" ? 1 : -1;
-            for (let rA = rRanges.A[0]; rA <= rRanges.A[1]; rA++) {
-              const ya = 1 - (2 * rA) / N - pad, yb = 1 - (2 * (rA + 1)) / N + pad;
-              for (let rB = rRanges.B[0]; rB <= rRanges.B[1]; rB++) {
-                const za = 1 - (2 * rB) / N - pad, zb = 1 - (2 * (rB + 1)) / N + pad;
-                const idx = (rA * N + rB) * 6 + face.off;
-                const hl = hp && (
-                  (hp.axis === "A" && (hp.ringIdx === "ALL" || hp.ringIdx === rA)) ||
-                  (hp.axis === "B" && (hp.ringIdx === "ALL" || hp.ringIdx === rB)) ||
-                  (hp.axis === "C" && (hp.ringIdx === "ALL" || hp.ringIdx === targetR))
-                );
-                const pts = [
-                  transformPt(xVal, ya, za, rotAxis, cosR, sinR),
-                  transformPt(xVal, ya, zb, rotAxis, cosR, sinR),
-                  transformPt(xVal, yb, zb, rotAxis, cosR, sinR),
-                  transformPt(xVal, yb, za, rotAxis, cosR, sinR)
-                ];
-                drawPoly(pts, puz.ball_colors[idx], hl ? "#ffffff" : null, hl ? 1.2 : 0);
-              }
-            }
-          } else if (face.id === "U" || face.id === "D") {
-            const yVal = face.id === "U" ? 1 : -1;
-            for (let rB = rRanges.B[0]; rB <= rRanges.B[1]; rB++) {
-              const za = 1 - (2 * rB) / N - pad, zb = 1 - (2 * (rB + 1)) / N + pad;
-              for (let rC = rRanges.C[0]; rC <= rRanges.C[1]; rC++) {
-                const xa = 1 - (2 * rC) / N - pad, xb = 1 - (2 * (rC + 1)) / N + pad;
-                const idx = (rB * N + rC) * 6 + face.off;
-                const hl = hp && (
-                  (hp.axis === "B" && (hp.ringIdx === "ALL" || hp.ringIdx === rB)) ||
-                  (hp.axis === "C" && (hp.ringIdx === "ALL" || hp.ringIdx === rC)) ||
-                  (hp.axis === "A" && (hp.ringIdx === "ALL" || hp.ringIdx === targetR))
-                );
-                const pts = [
-                  transformPt(xa, yVal, za, rotAxis, cosR, sinR),
-                  transformPt(xb, yVal, za, rotAxis, cosR, sinR),
-                  transformPt(xb, yVal, zb, rotAxis, cosR, sinR),
-                  transformPt(xa, yVal, zb, rotAxis, cosR, sinR)
-                ];
-                drawPoly(pts, puz.ball_colors[idx], hl ? "#ffffff" : null, hl ? 1.2 : 0);
-              }
-            }
-          } else { // F or B
-            const zVal = face.id === "F" ? 1 : -1;
-            for (let rC = rRanges.C[0]; rC <= rRanges.C[1]; rC++) {
-              const xa = 1 - (2 * rC) / N - pad, xb = 1 - (2 * (rC + 1)) / N + pad;
-              for (let rA = rRanges.A[0]; rA <= rRanges.A[1]; rA++) {
-                const ya = 1 - (2 * rA) / N - pad, yb = 1 - (2 * (rA + 1)) / N + pad;
-                const idx = (rC * N + rA) * 6 + face.off;
-                const hl = hp && (
-                  (hp.axis === "C" && (hp.ringIdx === "ALL" || hp.ringIdx === rC)) ||
-                  (hp.axis === "A" && (hp.ringIdx === "ALL" || hp.ringIdx === rA)) ||
-                  (hp.axis === "B" && (hp.ringIdx === "ALL" || hp.ringIdx === targetR))
-                );
-                const pts = [
-                  transformPt(xa, ya, zVal, rotAxis, cosR, sinR),
-                  transformPt(xb, ya, zVal, rotAxis, cosR, sinR),
-                  transformPt(xb, yb, zVal, rotAxis, cosR, sinR),
-                  transformPt(xa, yb, zVal, rotAxis, cosR, sinR)
-                ];
-                drawPoly(pts, puz.ball_colors[idx], hl ? "#ffffff" : null, hl ? 1.2 : 0);
-              }
+          // 外表面でなければ切り口なので黒塗りのみ
+          const targetR = f.fixedR < 0 ? N - 1 : 0;
+          if (targetR < rRanges[a0][0] || targetR > rRanges[a0][1]) continue;
+
+          // 外表面のステッカー群
+          for (let r1 = rRanges[a1][0]; r1 <= rRanges[a1][1]; r1++) {
+            const u0 = 1 - (2 * r1) / N - pad, u1 = 1 - (2 * (r1 + 1)) / N + pad;
+            for (let r2 = rRanges[a2][0]; r2 <= rRanges[a2][1]; r2++) {
+              const v0 = 1 - (2 * r2) / N - pad, v1 = 1 - (2 * (r2 + 1)) / N + pad;
+              const idx = (r1 * N + r2) * 6 + f.off;
+              const hl = hp && (
+                hp.ringIdx === "ALL" ||
+                (hp.axis === a0 && hp.ringIdx === targetR) ||
+                (hp.axis === a1 && hp.ringIdx === r1) ||
+                (hp.axis === a2 && hp.ringIdx === r2)
+              );
+              drawQuad([
+                makePt(f.val, u0, v0), makePt(f.val, u0, v1),
+                makePt(f.val, u1, v1), makePt(f.val, u1, v0)
+              ], puz.ball_colors[idx], hl ? "#ffffff" : null, 1.2);
             }
           }
         }
       };
 
-      const fullRange = { A: [0, N - 1], B: [0, N - 1], C: [0, N - 1] };
-
+      const full = { A: [0, N - 1], B: [0, N - 1], C: [0, N - 1] };
       if (!puz.is_animating) {
-        drawSlab(fullRange, null, 0);
+        drawSlab(full, null, 0);
       } else {
         const ax = puz.active_axis;
-        // 2Dの dir=+1 は各正軸から見て時計回り (-90°)
         const angle = -puz.anim_direction * (Math.PI / 2) * puz.anim_progress;
-
         if (puz.active_ring_idxs.length === N) {
-          // 全体回転
-          drawSlab(fullRange, ax, angle);
+          drawSlab(full, ax, angle);
         } else {
-          // 単一層回転：最大3スラブを奥から手前へO(1)順で描画
-          const rActive = puz.active_ring_idxs[0];
+          const rA = puz.active_ring_idxs[0];
           const slabs = [];
-          if (rActive > 0) slabs.push({ min: 0, max: rActive - 1, rot: false });
-          slabs.push({ min: rActive, max: rActive, rot: true });
-          if (rActive < N - 1) slabs.push({ min: rActive + 1, max: N - 1, rot: false });
+          if (rA > 0) slabs.push({ min: 0, max: rA - 1, rot: false });
+          slabs.push({ min: rA, max: rA, rot: true });
+          if (rA < N - 1) slabs.push({ min: rA + 1, max: N - 1, rot: false });
 
-          // 回転軸の正方向ベクトル (r=0側) がカメラ手前を向いているか判定
-          const axisVec = ax === "C" ? [1, 0, 0] : (ax === "A" ? [0, 1, 0] : [0, 0, 1]);
-          const axisZ = transformPt(axisVec[0], axisVec[1], axisVec[2], null, 1, 0)[2];
-          // axisZ > 0 なら r=0側が手前なので r が大きい（奥）順に描く
-          if (axisZ > 0) slabs.reverse();
-
+          const av = ax === "C" ? [1, 0, 0] : ax === "A" ? [0, 1, 0] : [0, 0, 1];
+          if (project(av[0], av[1], av[2], null, 1, 0)[2] > 0) slabs.reverse();
           for (const s of slabs) {
-            const ranges = { A: [0, N - 1], B: [0, N - 1], C: [0, N - 1] };
-            ranges[ax] = [s.min, s.max];
-            drawSlab(ranges, s.rot ? ax : null, s.rot ? angle : 0);
+            drawSlab({ ...full, [ax]: [s.min, s.max] }, s.rot ? ax : null, s.rot ? angle : 0);
           }
         }
       }
 
-      // コーナーラベル（控えめに表示）
       ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
       ctx.textAlign = "left";
@@ -1343,54 +927,36 @@
     class MatrixGearPuzzle {
       constructor(size) {
         this.size = size;
-        this.side_length = 225;
-        const height = (this.side_length * Math.sqrt(3)) / 2;
         this.cx = WIDTH / 2;
         this.cy = 350;
-
         this.zoomScale = 1.0;
         this.offsetX = 0;
         this.offsetY = 0;
 
+        const side = 225, h = (side * Math.sqrt(3)) / 2;
         this.centers = {
-          A: [this.cx, this.cy - (height * 2) / 3],
-          B: [this.cx - this.side_length / 2, this.cy + (height * 1) / 3],
-          C: [this.cx + this.side_length / 2, this.cy + (height * 1) / 3]
+          A: [this.cx, this.cy - (h * 2) / 3],
+          B: [this.cx - side / 2, this.cy + h / 3],
+          C: [this.cx + side / 2, this.cy + h / 3]
         };
 
-        const minRadius = size === 2 ? 180 : 148;
-        const maxRadius = size === 2 ? 240 : (size > 8 ? 258 : 242);
-        const radiusStep = size > 1 ? (maxRadius - minRadius) / (size - 1) : 0;
+        const minR = size === 2 ? 180 : 148;
+        const maxR = size === 2 ? 240 : size > 8 ? 258 : 242;
+        const step = size > 1 ? (maxR - minR) / (size - 1) : 0;
+        this.radii = Array.from({ length: size }, (_, r) => minR + r * step);
 
-        this.radii = [];
-        for (let r = 0; r < size; r++) {
-          this.radii.push(minRadius + r * radiusStep);
-        }
-
-        if (size <= 2) this.ball_radius = 22;
-        else if (size === 3) this.ball_radius = 18;
-        else if (size === 4) this.ball_radius = 13.5;
-        else if (size <= 6) this.ball_radius = 10;
-        else if (size <= 8) this.ball_radius = 7.6;
-        else if (size <= 10) this.ball_radius = 6.2;
-        else if (size <= 12) this.ball_radius = 5.2;
-        else this.ball_radius = 4.6;
-
-        this.slots = [];
-        this.slot_origins = [];
-        this.ball_colors = [];
+        const radiusTable = [0, 0, 22, 18, 13.5, 10, 10, 7.6, 7.6, 6.2, 6.2, 5.2, 5.2, 4.6];
+        this.ball_radius = radiusTable[size] || 4.6;
 
         this.is_animating = false;
         this.active_axis = null;
         this.active_ring_idxs = [];
         this.anim_direction = 0;
-        this.anim_progress = 0.0;
+        this.anim_progress = 0;
         this.anim_start_time = 0;
         this.anim_duration = fastMode ? 95 : 190;
-
         this.hoverPreview = null;
         this.hoveredSlotIdx = -1;
-
         this.animated_elements = [];
         this.next_step_colors = [];
         this.move_queue = [];
@@ -1402,381 +968,253 @@
         this.reset_puzzle_colors();
       }
 
-      get_circle_intersections(c1, r1, c2, r2) {
-        const [x1, y1] = c1;
-        const [x2, y2] = c2;
-        const d = Math.hypot(x2 - x1, y2 - y1);
+      getIntersections(c1, r1, c2, r2) {
+        const d = Math.hypot(c2[0] - c1[0], c2[1] - c1[1]);
         if (d > r1 + r2 || d < Math.abs(r1 - r2) || d === 0) return [];
-        const a = (r1 ** 2 - r2 ** 2 + d ** 2) / (2 * d);
-        const h = Math.sqrt(Math.max(0.0, r1 ** 2 - a ** 2));
-        const x3 = x1 + (a * (x2 - x1)) / d;
-        const y3 = y1 + (a * (y2 - y1)) / d;
-        return [
-          [x3 + (h * (y2 - y1)) / d, y3 - (h * (x2 - x1)) / d],
-          [x3 - (h * (y2 - y1)) / d, y3 + (h * (x2 - x1)) / d]
-        ];
+        const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
+        const h = Math.sqrt(Math.max(0, r1 * r1 - a * a));
+        const x3 = c1[0] + (a * (c2[0] - c1[0])) / d;
+        const y3 = c1[1] + (a * (c2[1] - c1[1])) / d;
+        const dx = (h * (c2[1] - c1[1])) / d, dy = (h * (c2[0] - c1[0])) / d;
+        return [[x3 + dx, y3 - dy], [x3 - dx, y3 + dy]];
       }
 
       build_and_index_grid() {
-        const raw_pts_with_origin = [];
-        for (let r1 of this.radii) {
-          for (let r2 of this.radii) {
-            for (let p of this.get_circle_intersections(this.centers["A"], r1, this.centers["B"], r2)) raw_pts_with_origin.push([p, "AB"]);
-            for (let p of this.get_circle_intersections(this.centers["B"], r1, this.centers["C"], r2)) raw_pts_with_origin.push([p, "BC"]);
-            for (let p of this.get_circle_intersections(this.centers["C"], r1, this.centers["A"], r2)) raw_pts_with_origin.push([p, "CA"]);
-          }
-        }
+        const pairs = [["A", "B", "AB"], ["B", "C", "BC"], ["C", "A", "CA"]];
+        const pts = [], origins = [];
+        const target = this.size * this.size * 6;
 
-        const unique_pts = [];
-        const slot_origins = [];
-        for (let item of raw_pts_with_origin) {
-          const pt = item[0], origin = item[1];
-          let found = false;
-          for (let s_idx = 0; s_idx < unique_pts.length; s_idx++) {
-            if (Math.hypot(pt[0] - unique_pts[s_idx][0], pt[1] - unique_pts[s_idx][1]) < 8) {
-              found = true;
-              break;
-            }
-          }
-          if (!found) {
-            unique_pts.push(pt);
-            slot_origins.push(origin);
-          }
-        }
-
-        const target_count = this.size * this.size * 6;
-        this.slots = unique_pts.slice(0, target_count);
-        this.slot_origins = slot_origins.slice(0, target_count);
-
-        this.ring_groups = {};
-        for (let axis of ["A", "B", "C"]) {
-          const [cx, cy] = this.centers[axis];
-          for (let r_idx = 0; r_idx < this.radii.length; r_idx++) {
-            const r = this.radii[r_idx];
-            let belongs = [];
-            for (let idx = 0; idx < this.slots.length; idx++) {
-              if (Math.abs(Math.hypot(this.slots[idx][0] - cx, this.slots[idx][1] - cy) - r) < 6) belongs.push(idx);
-            }
-            belongs.sort((idxA, idxB) => Math.atan2(this.slots[idxA][1] - cy, this.slots[idxA][0] - cx) - Math.atan2(this.slots[idxB][1] - cy, this.slots[idxB][0] - cx));
-            this.ring_groups[`${axis}_${r_idx}`] = belongs;
-          }
-        }
-
-        const R = this.size;
-        const base_L = [];
-        for (let r2 = R - 1; r2 >= 0; r2--) {
-          for (let r1 = R - 1; r1 >= 0; r1--) {
-            base_L.push((r1 * R + r2) * 6 + 1);
-          }
-        }
-
-        this.outer_groups = { C: base_L };
-        this.inner_groups = { C: base_L.map(idx => idx - 1) };
-        this.inner_groups["A"] = base_L.map(idx => idx - 1 + 2);
-        this.outer_groups["A"] = base_L.map(idx => idx - 1 + 3);
-        this.inner_groups["B"] = base_L.map(idx => idx - 1 + 4);
-        this.outer_groups["B"] = base_L.map(idx => idx - 1 + 5);
-
-        this.face_groups = [
-          this.inner_groups["A"], this.outer_groups["A"],
-          this.inner_groups["B"], this.outer_groups["B"],
-          this.inner_groups["C"], this.outer_groups["C"]
-        ];
-      }
-
-      isSolved() {
-        for (const group of this.face_groups) {
-          if (!group || group.length === 0) continue;
-          const firstColor = this.ball_colors[group[0]];
-          for (let i = 1; i < group.length; i++) {
-            if (this.ball_colors[group[i]] !== firstColor) return false;
-          }
-        }
-        return true;
-      }
-
-      generate_permutation_tables() {
-        const ring_idxs = Array.from({ length: this.size }, (_, i) => i);
-        ring_idxs.push("ALL");
-        for (let axis of ["A", "B", "C"]) {
-          for (let r_idx of ring_idxs) {
-            for (let dir of [1, -1]) {
-              this.permutation_tables[`${axis}_${r_idx}_${dir}`] = this.build_single_permutation(axis, r_idx, dir);
-            }
-          }
-        }
-      }
-
-      build_single_permutation(axis, r_idx, direction) {
-        const total_slots = this.size * this.size * 6;
-        let table = Array.from({ length: total_slots }, (_, i) => i);
-        const R = this.size;
-
-        const cw_rules = {};
-        const ccw_rules = {};
-        for (let k = 0; k < R * R; k++) {
-          const row = Math.floor(k / R);
-          const col = k % R;
-          cw_rules[k] = col * R + (R - 1 - row);
-          ccw_rules[k] = (R - 1 - col) * R + row;
-        }
-
-        const target_rings = r_idx === "ALL" ? Array.from({ length: R }, (_, i) => i) : [r_idx];
-
-        for (let step = 0; step < R; step++) {
-          let step_table = Array.from({ length: total_slots }, (_, i) => i);
-
-          for (let curr_r of target_rings) {
-            const circle_indices = this.ring_groups[`${axis}_${curr_r}`];
-            if (circle_indices) {
-              const n = circle_indices.length;
-              for (let i = 0; i < n; i++) {
-                const src = circle_indices[i];
-                const dest = circle_indices[(((i + direction) % n) + n) % n];
-                step_table[src] = dest;
-              }
-            }
-          }
-
-          if (step === R - 1) {
-            for (let curr_r of target_rings) {
-              let linked_indices = [];
-              if (curr_r === R - 1) linked_indices = this.outer_groups[axis];
-              else if (curr_r === 0) linked_indices = this.inner_groups[axis];
-
-              if (linked_indices && linked_indices.length === R * R) {
-                const matrix_rules = (direction === 1) ? ccw_rules : cw_rules;
-                for (const [src_pos, dest_pos] of Object.entries(matrix_rules)) {
-                  step_table[linked_indices[src_pos]] = linked_indices[dest_pos];
+        for (const r1 of this.radii) {
+          for (const r2 of this.radii) {
+            for (const [a1, a2, tag] of pairs) {
+              for (const p of this.getIntersections(this.centers[a1], r1, this.centers[a2], r2)) {
+                if (!pts.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 8)) {
+                  pts.push(p);
+                  origins.push(tag);
                 }
               }
             }
           }
+        }
+        this.slots = pts.slice(0, target);
+        this.slot_origins = origins.slice(0, target);
 
-          table = table.map(val => step_table[val]);
+        this.ring_groups = {};
+        for (const axis of AXES) {
+          const [cx, cy] = this.centers[axis];
+          this.radii.forEach((r, r_idx) => {
+            const belongs = [];
+            this.slots.forEach((p, idx) => {
+              if (Math.abs(Math.hypot(p[0] - cx, p[1] - cy) - r) < 6) belongs.push(idx);
+            });
+            belongs.sort((a, b) =>
+              Math.atan2(this.slots[a][1] - cy, this.slots[a][0] - cx) -
+              Math.atan2(this.slots[b][1] - cy, this.slots[b][0] - cx)
+            );
+            this.ring_groups[`${axis}_${r_idx}`] = belongs;
+          });
         }
 
+        const R = this.size, baseL = [];
+        for (let r2 = R - 1; r2 >= 0; r2--) {
+          for (let r1 = R - 1; r1 >= 0; r1--) baseL.push((r1 * R + r2) * 6 + 1);
+        }
+        this.outer_groups = { C: baseL, A: baseL.map(i => i + 2), B: baseL.map(i => i + 4) };
+        this.inner_groups = { C: baseL.map(i => i - 1), A: baseL.map(i => i + 1), B: baseL.map(i => i + 3) };
+        this.face_groups = AXES.flatMap(ax => [this.inner_groups[ax], this.outer_groups[ax]]);
+      }
+
+      isSolved() {
+        return this.face_groups.every(g => g.every(idx => this.ball_colors[idx] === this.ball_colors[g[0]]));
+      }
+
+      generate_permutation_tables() {
+        const rings = [...Array(this.size).keys(), "ALL"];
+        for (const axis of AXES) {
+          for (const r of rings) {
+            for (const dir of [1, -1]) {
+              this.permutation_tables[`${axis}_${r}_${dir}`] = this.buildSinglePermutation(axis, r, dir);
+            }
+          }
+        }
+      }
+
+      buildSinglePermutation(axis, r_idx, dir) {
+        const R = this.size, total = R * R * 6;
+        let table = Array.from({ length: total }, (_, i) => i);
+        const targets = r_idx === "ALL" ? [...Array(R).keys()] : [r_idx];
+
+        for (let step = 0; step < R; step++) {
+          const stepT = Array.from({ length: total }, (_, i) => i);
+          for (const r of targets) {
+            const grp = this.ring_groups[`${axis}_${r}`];
+            if (!grp) continue;
+            const n = grp.length;
+            for (let i = 0; i < n; i++) stepT[grp[i]] = grp[((i + dir) % n + n) % n];
+          }
+          if (step === R - 1) {
+            for (const r of targets) {
+              const linked = r === R - 1 ? this.outer_groups[axis] : r === 0 ? this.inner_groups[axis] : null;
+              if (linked && linked.length === R * R) {
+                for (let k = 0; k < R * R; k++) {
+                  const row = Math.floor(k / R), col = k % R;
+                  const destK = dir === 1 ? (R - 1 - col) * R + row : col * R + (R - 1 - row);
+                  stepT[linked[k]] = linked[destK];
+                }
+              }
+            }
+          }
+          table = table.map(v => stepT[v]);
+        }
         return table;
       }
 
       reset_puzzle_colors() {
-        this.ball_colors = new Array(this.slots.length).fill(null);
-        const max_r = this.radii[this.radii.length - 1] + 6;
-        for (let idx = 0; idx < this.slots.length; idx++) {
-          const pt = this.slots[idx], origin = this.slot_origins[idx];
-          const in_a = Math.hypot(pt[0] - this.centers["A"][0], pt[1] - this.centers["A"][1]) <= max_r;
-          const in_b = Math.hypot(pt[0] - this.centers["B"][0], pt[1] - this.centers["B"][1]) <= max_r;
-          const in_c = Math.hypot(pt[0] - this.centers["C"][0], pt[1] - this.centers["C"][1]) <= max_r;
-          let ang = Math.atan2(pt[1] - this.cy, pt[0] - this.cx) % (2 * Math.PI);
-          if (ang < 0) ang += 2 * Math.PI;
-
-          if (origin === "AB") this.ball_colors[idx] = !in_c ? COLOR_MAP["ORANGE"] : COLOR_MAP["RED"];
-          else if (origin === "BC") this.ball_colors[idx] = !in_a ? COLOR_MAP["YELLOW"] : COLOR_MAP["WHITE"];
-          else if (origin === "CA") this.ball_colors[idx] = !in_b ? COLOR_MAP["BLUE"] : COLOR_MAP["GREEN"];
-          else {
-            if (ang >= Math.PI * 1.1 && ang < Math.PI * 1.5) this.ball_colors[idx] = COLOR_MAP["ORANGE"];
-            else if (ang >= Math.PI * 1.5 || ang < Math.PI * 0.1) this.ball_colors[idx] = COLOR_MAP["RED"];
-            else if (ang >= Math.PI * 0.5 && ang < Math.PI * 0.9) this.ball_colors[idx] = COLOR_MAP["YELLOW"];
-            else if (ang >= Math.PI * 0.1 && ang < Math.PI * 0.5) this.ball_colors[idx] = COLOR_MAP["WHITE"];
-            else if (ang >= Math.PI * 0.9 && ang < Math.PI * 1.1) this.ball_colors[idx] = COLOR_MAP["BLUE"];
-            else this.ball_colors[idx] = COLOR_MAP["GREEN"];
-          }
-        }
+        const maxR = this.radii[this.size - 1] + 6;
+        const inside = (pt, ax) => Math.hypot(pt[0] - this.centers[ax][0], pt[1] - this.centers[ax][1]) <= maxR;
+        this.ball_colors = this.slots.map((pt, i) => {
+          const o = this.slot_origins[i];
+          if (o === "AB") return inside(pt, "C") ? COLOR_MAP.RED : COLOR_MAP.ORANGE;
+          if (o === "BC") return inside(pt, "A") ? COLOR_MAP.WHITE : COLOR_MAP.YELLOW;
+          return inside(pt, "B") ? COLOR_MAP.GREEN : COLOR_MAP.BLUE;
+        });
       }
 
-      trigger_rotation(axis, ring_idx, direction) {
+      computeNextColors(axis, ring_idx, dir) {
+        const table = this.permutation_tables[`${axis}_${ring_idx}_${dir}`];
+        const next = new Array(this.slots.length);
+        for (let i = 0; i < this.slots.length; i++) next[table[i]] = this.ball_colors[i];
+        return { table, next };
+      }
+
+      trigger_rotation(axis, ring_idx, dir) {
         if (this.is_animating) return;
-
         this.state_history.push([...this.ball_colors]);
-        addMoveToHistory(axis, ring_idx, direction);
+        addMoveToHistory(axis, ring_idx, dir);
 
+        const { table, next } = this.computeNextColors(axis, ring_idx, dir);
         this.active_axis = axis;
-        this.active_ring_idxs = ring_idx === "ALL" ? Array.from({ length: this.size }, (_, i) => i) : [ring_idx];
-        this.anim_direction = direction;
+        this.active_ring_idxs = ring_idx === "ALL" ? [...Array(this.size).keys()] : [ring_idx];
+        this.anim_direction = dir;
+        this.next_step_colors = next;
 
-        const mappingTable = this.permutation_tables[`${axis}_${ring_idx}_${direction}`];
-
-        this.next_step_colors = new Array(this.slots.length);
-        for (let i = 0; i < this.slots.length; i++) {
-          this.next_step_colors[mappingTable[i]] = this.ball_colors[i];
-        }
-
+        const [cx, cy] = this.centers[axis], moving = new Set(), R = this.size;
         this.animated_elements = [];
-        const [cx, cy] = this.centers[axis];
-        const moving_indices = new Set();
-        const R = this.size;
 
-        for (let r_idx of this.active_ring_idxs) {
-          const ring_indices = this.ring_groups[`${axis}_${r_idx}`];
-          if (!ring_indices) continue;
-          const n = ring_indices.length;
-
-          for (let i = 0; i < n; i++) {
-            const src = ring_indices[i];
-            moving_indices.add(src);
+        for (const r of this.active_ring_idxs) {
+          const grp = this.ring_groups[`${axis}_${r}`] || [];
+          const sweep = ((2 * Math.PI) / grp.length) * dir * R;
+          for (const src of grp) {
+            moving.add(src);
             const pt = this.slots[src];
-            const start_ang = Math.atan2(pt[1] - cy, pt[0] - cx);
-            const dist = Math.hypot(pt[0] - cx, pt[1] - cy);
-            const total_sweep = ((2 * Math.PI) / n) * direction * R;
-
             this.animated_elements.push({
-              type: "circle",
-              src_idx: src,
-              color: this.ball_colors[src],
-              center: [cx, cy],
-              start_ang,
-              dist,
-              sweep: total_sweep
+              type: "circle", src_idx: src, color: this.ball_colors[src],
+              center: [cx, cy], start_ang: Math.atan2(pt[1] - cy, pt[0] - cx),
+              dist: Math.hypot(pt[0] - cx, pt[1] - cy), sweep
             });
           }
         }
-
-        for (let r_idx of this.active_ring_idxs) {
-          let linked_indices = [];
-          if (r_idx === R - 1) linked_indices = this.outer_groups[axis];
-          else if (r_idx === 0) linked_indices = this.inner_groups[axis];
-
-          for (let src of linked_indices) {
-            if (moving_indices.has(src)) continue;
-            const dest = mappingTable[src];
-            this.animated_elements.push({
-              type: "linear",
-              src_idx: src,
-              color: this.ball_colors[src],
-              start_pt: this.slots[src],
-              end_pt: this.slots[dest]
-            });
+        for (const r of this.active_ring_idxs) {
+          const linked = r === R - 1 ? this.outer_groups[axis] : r === 0 ? this.inner_groups[axis] : [];
+          for (const src of linked) {
+            if (!moving.has(src)) {
+              this.animated_elements.push({
+                type: "linear", src_idx: src, color: this.ball_colors[src],
+                start_pt: this.slots[src], end_pt: this.slots[table[src]]
+              });
+            }
           }
         }
 
         this.is_animating = true;
-        this.anim_progress = 0.0;
+        this.anim_progress = 0;
         this.anim_start_time = performance.now();
       }
 
-      apply_rotation_instantly(axis, ring_idx, direction) {
+      applyInstantly(axis, ring_idx, dir) {
         this.state_history.push([...this.ball_colors]);
-        addMoveToHistory(axis, ring_idx, direction);
-        const mappingTable = this.permutation_tables[`${axis}_${ring_idx}_${direction}`];
-        const next_colors = new Array(this.slots.length);
-        for (let i = 0; i < this.slots.length; i++) {
-          next_colors[mappingTable[i]] = this.ball_colors[i];
-        }
-        this.ball_colors = next_colors;
+        addMoveToHistory(axis, ring_idx, dir);
+        this.ball_colors = this.computeNextColors(axis, ring_idx, dir).next;
       }
 
       scramble(steps) {
-        if (this.is_animating || this.move_queue.length > 0) return;
-        moveHistory = [];
-        document.getElementById("historyDisplay").textContent = "";
-        this.state_history = [];
+        if (this.is_animating || this.move_queue.length) return;
+        clearHistory();
 
-        const axes = ["A", "B", "C"];
-        const N = this.size;
-        const mid = Math.floor(N / 2);
-        const isOdd = (N % 2 !== 0);
-
-        let lastAxis = null, secondLastAxis = null;
-        let lastRing = null, secondLastRing = null;
+        const N = this.size, mid = Math.floor(N / 2), isOdd = N % 2 !== 0;
+        let lastAx = null, prevAx = null, lastR = null, prevR = null;
 
         for (let i = 0; i < steps; i++) {
-          let axis, ringIdx;
-          while (true) {
-            axis = axes[Math.floor(Math.random() * axes.length)];
-            ringIdx = Math.floor(Math.random() * N);
-            if (isOdd && ringIdx === mid) continue;
-            if (axis === lastAxis && ringIdx === lastRing) continue;
-            if (axis === secondLastAxis && axis === lastAxis && ringIdx === secondLastRing) continue;
-            break;
-          }
+          let ax, r;
+          do {
+            ax = AXES[Math.floor(Math.random() * 3)];
+            r = Math.floor(Math.random() * N);
+          } while (
+            (isOdd && r === mid) ||
+            (ax === lastAx && r === lastR) ||
+            (ax === prevAx && ax === lastAx && r === prevR)
+          );
 
-          const modifierRoll = Math.random();
-          if (modifierRoll < 0.33) {
-            this.apply_rotation_instantly(axis, ringIdx, 1);
-            this.apply_rotation_instantly(axis, ringIdx, 1);
-            if (moveHistory.length >= 2) {
-              const lastSym = moveHistory[moveHistory.length - 1];
-              const secondLastSym = moveHistory[moveHistory.length - 2];
-              if (lastSym === secondLastSym) {
-                moveHistory.pop();
-                moveHistory.pop();
-                let doubleSym = lastSym.endsWith("'") ? lastSym.slice(0, -1) : lastSym;
-                moveHistory.push(doubleSym + "2");
-              }
+          const roll = Math.random();
+          if (roll < 0.33) {
+            this.applyInstantly(ax, r, 1);
+            this.applyInstantly(ax, r, 1);
+            if (moveHistory.length >= 2 && moveHistory.at(-1) === moveHistory.at(-2)) {
+              const s = moveHistory.pop();
+              moveHistory.pop();
+              moveHistory.push((s.endsWith("'") ? s.slice(0, -1) : s) + "2");
             }
-          } else if (modifierRoll < 0.66) {
-            this.apply_rotation_instantly(axis, ringIdx, -1);
           } else {
-            this.apply_rotation_instantly(axis, ringIdx, 1);
+            this.applyInstantly(ax, r, roll < 0.66 ? -1 : 1);
           }
-
-          secondLastAxis = lastAxis;
-          secondLastRing = lastRing;
-          lastAxis = axis;
-          lastRing = ringIdx;
+          [prevAx, prevR, lastAx, lastR] = [lastAx, lastR, ax, r];
         }
-
-        const display = document.getElementById("historyDisplay");
-        display.textContent = formatHistory(moveHistory);
-        display.scrollLeft = display.scrollWidth;
-        updateStatusBadges();
+        renderHistory();
       }
 
       update(now) {
         if (!this.is_animating) return;
-        const elapsed = now - this.anim_start_time;
-        const rawT = Math.min(1.0, elapsed / this.anim_duration);
-        this.anim_progress = 1 - Math.pow(1 - rawT, 3);
-
-        if (rawT >= 1.0) {
+        const rawT = Math.min(1, (now - this.anim_start_time) / this.anim_duration);
+        this.anim_progress = 1 - (1 - rawT) ** 3;
+        if (rawT >= 1) {
           this.ball_colors = [...this.next_step_colors];
           this.is_animating = false;
           this.animated_elements = [];
           this.active_axis = null;
           this.active_ring_idxs = [];
-          updateStatusBadges();
-
-          if (this.move_queue.length > 0) {
-            const nextMove = this.move_queue.shift();
-            this.trigger_rotation(nextMove[0], nextMove[1], nextMove[2]);
-          }
+          renderHistory();
+          if (this.move_queue.length) this.trigger_rotation(...this.move_queue.shift());
         }
       }
 
-      drawDirectionArrow(ctx, cx, cy, radius, angle, dir, color) {
-        const arcSpan = 0.24;
-        const startA = angle - (dir * arcSpan * 0.5);
-        const endA = angle + (dir * arcSpan * 0.5);
-
+      drawDirectionArrow(ctx, cx, cy, radius, angle, dir) {
+        const span = 0.24, sA = angle - dir * span * 0.5, eA = angle + dir * span * 0.5;
         ctx.save();
         ctx.beginPath();
-        ctx.arc(cx, cy, radius, startA, endA, dir < 0);
-        ctx.strokeStyle = color;
+        ctx.arc(cx, cy, radius, sA, eA, dir < 0);
+        ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = Math.max(2.5, 4 / Math.sqrt(this.zoomScale));
         ctx.lineCap = "round";
         ctx.stroke();
 
-        const tipX = cx + radius * Math.cos(endA);
-        const tipY = cy + radius * Math.sin(endA);
-        const tangent = endA + (dir > 0 ? Math.PI / 2 : -Math.PI / 2);
-        const headLen = Math.max(8, 12 / Math.sqrt(this.zoomScale));
-
+        const tx = cx + radius * Math.cos(eA), ty = cy + radius * Math.sin(eA);
+        const tan = eA + (dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+        const len = Math.max(8, 12 / Math.sqrt(this.zoomScale));
         ctx.beginPath();
-        ctx.moveTo(tipX, tipY);
-        ctx.lineTo(tipX - headLen * Math.cos(tangent - 0.5), tipY - headLen * Math.sin(tangent - 0.5));
-        ctx.moveTo(tipX, tipY);
-        ctx.lineTo(tipX - headLen * Math.cos(tangent + 0.5), tipY - headLen * Math.sin(tangent + 0.5));
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx - len * Math.cos(tan - 0.5), ty - len * Math.sin(tan - 0.5));
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx - len * Math.cos(tan + 0.5), ty - len * Math.sin(tan + 0.5));
         ctx.stroke();
         ctx.restore();
       }
 
       draw(ctx) {
         ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
-
-        const bgGrad = ctx.createRadialGradient(this.cx, this.cy, 40, this.cx, this.cy, 580);
-        bgGrad.addColorStop(0, "#191f2e");
-        bgGrad.addColorStop(1, "#0f131d");
-        ctx.fillStyle = bgGrad;
+        const bg = ctx.createRadialGradient(this.cx, this.cy, 40, this.cx, this.cy, 580);
+        bg.addColorStop(0, "#191f2e");
+        bg.addColorStop(1, "#0f131d");
+        ctx.fillStyle = bg;
         ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
         ctx.save();
@@ -1784,239 +1222,153 @@
         ctx.scale(this.zoomScale, this.zoomScale);
         ctx.translate(-this.cx, -this.cy);
 
-        const baseAlpha = this.size > 8 ? 0.26 : (this.size > 5 ? 0.34 : 0.42);
-        const baseLineWidth = this.size > 8 ? 0.9 : (this.size > 5 ? 1.2 : 1.6);
+        const alpha = this.size > 8 ? 0.26 : this.size > 5 ? 0.34 : 0.42;
+        const baseLW = this.size > 8 ? 0.9 : this.size > 5 ? 1.2 : 1.6;
+        const axColor = { A: `rgba(239,68,68,${alpha})`, B: `rgba(59,130,246,${alpha})`, C: `rgba(16,185,129,${alpha})` };
+        const axBright = { A: "#f87171", B: "#60a5fa", C: "#34d399" };
 
-        const axisColors = {
-          A: `rgba(239, 68, 68, ${baseAlpha})`,
-          B: `rgba(59, 130, 246, ${baseAlpha})`,
-          C: `rgba(16, 185, 129, ${baseAlpha})`
-        };
-        const axisBright = { A: "#f87171", B: "#60a5fa", C: "#34d399" };
-
-        // 1. リング描画
-        for (const [axis, center] of Object.entries(this.centers)) {
-          for (let r_idx = 0; r_idx < this.radii.length; r_idx++) {
-            const r = this.radii[r_idx];
-            const is_active = axis === this.active_axis && this.active_ring_idxs.includes(r_idx);
-            const is_preview = this.hoverPreview && this.hoverPreview.axis === axis &&
-              (this.hoverPreview.ringIdx === "ALL" || this.hoverPreview.ringIdx === r_idx);
-
+        // 1. リング
+        for (const axis of AXES) {
+          const [cx, cy] = this.centers[axis];
+          this.radii.forEach((r, idx) => {
+            const active = axis === this.active_axis && this.active_ring_idxs.includes(idx);
+            const preview = this.hoverPreview && this.hoverPreview.axis === axis &&
+              (this.hoverPreview.ringIdx === "ALL" || this.hoverPreview.ringIdx === idx);
             ctx.beginPath();
-            ctx.arc(center[0], center[1], r, 0, Math.PI * 2);
-
-            if (is_active) {
-              ctx.strokeStyle = "#ffffff";
-              ctx.lineWidth = 3.5;
-            } else if (is_preview) {
-              ctx.strokeStyle = axisBright[axis];
-              ctx.lineWidth = this.size > 8 ? 2.4 : 3.2;
-            } else {
-              ctx.strokeStyle = axisColors[axis];
-              ctx.lineWidth = baseLineWidth;
-            }
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.strokeStyle = active ? "#fff" : preview ? axBright[axis] : axColor[axis];
+            ctx.lineWidth = active ? 3.5 : preview ? (this.size > 8 ? 2.4 : 3.2) : baseLW;
             ctx.stroke();
-          }
+          });
         }
 
-        // 2. ホバープレビュー矢印
+        // 2. プレビュー矢印
         if (this.hoverPreview && !this.is_animating) {
           const { axis, ringIdx, dir } = this.hoverPreview;
           const [cx, cy] = this.centers[axis];
-          const ang = axis === "A" ? -Math.PI / 2 : (axis === "B" ? Math.PI * 0.78 : Math.PI * 0.22);
-          const targetR = ringIdx === "ALL" ? this.radii[this.radii.length - 1] + 14 : this.radii[ringIdx];
-          this.drawDirectionArrow(ctx, cx, cy, targetR, ang, dir, "#ffffff");
+          const ang = axis === "A" ? -Math.PI / 2 : axis === "B" ? Math.PI * 0.78 : Math.PI * 0.22;
+          const r = ringIdx === "ALL" ? this.radii[this.size - 1] + 14 : this.radii[ringIdx];
+          this.drawDirectionArrow(ctx, cx, cy, r, ang, dir);
         }
 
         // 3. レイヤーラベル
         if (showLabels) {
-          const fontSize = this.size > 9 ? 12 : (this.size > 6 ? 16 : 22);
-          ctx.font = `700 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+          const fs = this.size > 9 ? 12 : this.size > 6 ? 16 : 22;
+          ctx.font = `700 ${fs}px ui-monospace, SFMono-Regular, Menlo, monospace`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
+          const labels = { A: getLayerLabels(this.size, "A"), B: getLayerLabels(this.size, "B"), C: getLayerLabels(this.size, "C") };
+          const baseAng = { A: -140 * Math.PI / 180, B: Math.PI, C: 0 };
 
-          const labels = {
-            A: getLayerLabels(this.size, "A"),
-            B: getLayerLabels(this.size, "B"),
-            C: getLayerLabels(this.size, "C")
-          };
-
-          for (let r_idx = 0; r_idx < this.radii.length; r_idx++) {
-            const r = this.radii[r_idx];
-            const staggerAngle = (this.size >= 6) ? (r_idx % 2 === 0 ? 0.11 : -0.11) : 0;
-            const angles = {
-              A: -140 * (Math.PI / 180) + staggerAngle,
-              B: Math.PI + staggerAngle,
-              C: 0 + staggerAngle
-            };
-
-            for (let axis of ["A", "B", "C"]) {
-              const isHighlighted = this.hoverPreview && this.hoverPreview.axis === axis &&
-                (this.hoverPreview.ringIdx === "ALL" || this.hoverPreview.ringIdx === r_idx);
-              const x = this.centers[axis][0] + r * Math.cos(angles[axis]);
-              const y = this.centers[axis][1] + r * Math.sin(angles[axis]);
-
+          this.radii.forEach((r, idx) => {
+            const stag = this.size >= 6 ? (idx % 2 === 0 ? 0.11 : -0.11) : 0;
+            for (const axis of AXES) {
+              const hl = this.hoverPreview && this.hoverPreview.axis === axis &&
+                (this.hoverPreview.ringIdx === "ALL" || this.hoverPreview.ringIdx === idx);
+              const x = this.centers[axis][0] + r * Math.cos(baseAng[axis] + stag);
+              const y = this.centers[axis][1] + r * Math.sin(baseAng[axis] + stag);
               ctx.lineWidth = 4;
               ctx.strokeStyle = "#0f131d";
-              ctx.strokeText(labels[axis][r_idx], x, y);
-              ctx.fillStyle = isHighlighted ? "#ffffff" : "rgba(148, 163, 184, 0.78)";
-              ctx.fillText(labels[axis][r_idx], x, y);
+              ctx.strokeText(labels[axis][idx], x, y);
+              ctx.fillStyle = hl ? "#fff" : "rgba(148, 163, 184, 0.78)";
+              ctx.fillText(labels[axis][idx], x, y);
             }
-          }
+          });
         }
 
-        // 4. ボール描画
+        // 4. ボール
         if (this.is_animating) {
-          const moving_srcs = new Set(this.animated_elements.map(item => item.src_idx));
-          for (let idx = 0; idx < this.slots.length; idx++) {
-            if (!moving_srcs.has(idx)) {
-              this.drawBall(ctx, this.slots[idx][0], this.slots[idx][1], this.ball_colors[idx], false);
-            }
-          }
-          for (let item of this.animated_elements) {
-            if (item.type === "circle") {
-              const curr_ang = item.start_ang + item.sweep * this.anim_progress;
-              this.drawBall(ctx, item.center[0] + item.dist * Math.cos(curr_ang), item.center[1] + item.dist * Math.sin(curr_ang), item.color, true);
-            } else if (item.type === "linear") {
-              const x = item.start_pt[0] + (item.end_pt[0] - item.start_pt[0]) * this.anim_progress;
-              const y = item.start_pt[1] + (item.end_pt[1] - item.start_pt[1]) * this.anim_progress;
-              this.drawBall(ctx, x, y, item.color, true);
+          const moving = new Set(this.animated_elements.map(e => e.src_idx));
+          this.slots.forEach((p, i) => { if (!moving.has(i)) this.drawBall(ctx, p[0], p[1], this.ball_colors[i], false); });
+          for (const el of this.animated_elements) {
+            if (el.type === "circle") {
+              const a = el.start_ang + el.sweep * this.anim_progress;
+              this.drawBall(ctx, el.center[0] + el.dist * Math.cos(a), el.center[1] + el.dist * Math.sin(a), el.color, true);
+            } else {
+              const x = el.start_pt[0] + (el.end_pt[0] - el.start_pt[0]) * this.anim_progress;
+              const y = el.start_pt[1] + (el.end_pt[1] - el.start_pt[1]) * this.anim_progress;
+              this.drawBall(ctx, x, y, el.color, true);
             }
           }
         } else {
-          for (let idx = 0; idx < this.slots.length; idx++) {
-            this.drawBall(ctx, this.slots[idx][0], this.slots[idx][1], this.ball_colors[idx], idx === this.hoveredSlotIdx);
-          }
+          this.slots.forEach((p, i) => this.drawBall(ctx, p[0], p[1], this.ball_colors[i], i === this.hoveredSlotIdx));
         }
 
         ctx.restore();
-
-        // 5. 右上隅の3Dキューブをオーバーレイ描画
-        if (show3D) {
-          drawMini3DCube(ctx, this);
-        }
+        if (show3D) drawMini3DCube(ctx, this);
       }
 
-      drawBall(ctx, x, y, color, isEmphasized) {
-        const r = isEmphasized ? this.ball_radius * 1.1 : this.ball_radius;
+      drawBall(ctx, x, y, color, emph) {
+        const r = emph ? this.ball_radius * 1.1 : this.ball_radius;
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fillStyle = color;
         ctx.fill();
-
         if (r >= 4.5) {
           ctx.beginPath();
           ctx.arc(x - r * 0.28, y - r * 0.28, r * 0.34, 0, Math.PI * 2);
           ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
           ctx.fill();
         }
-
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.lineWidth = isEmphasized ? 1.8 : (this.size > 8 ? 0.85 : 1.5);
-        ctx.strokeStyle = isEmphasized ? "#ffffff" : "#0b0e14";
+        ctx.lineWidth = emph ? 1.8 : this.size > 8 ? 0.85 : 1.5;
+        ctx.strokeStyle = emph ? "#fff" : "#0b0e14";
         ctx.stroke();
       }
     }
 
     // =========================================================================
-    // コントロール生成
+    // 操作ボタン生成
     // =========================================================================
-    function bindPreviewEvents(btn, axis, ringIdx, dir) {
-      btn.addEventListener("mouseenter", () => {
-        if (puzzle) puzzle.hoverPreview = { axis, ringIdx, dir };
-      });
-      btn.addEventListener("mouseleave", () => {
-        if (puzzle && puzzle.hoverPreview && puzzle.hoverPreview.axis === axis && puzzle.hoverPreview.ringIdx === ringIdx) {
-          puzzle.hoverPreview = null;
-        }
-      });
-    }
-
     function createControls(size) {
-      const container = document.getElementById("dynamic-controls");
+      const container = $("dynamic-controls");
       container.innerHTML = "";
-
-      const axes = [
-        { id: "A", name: getI18nText('axisA'), colorClass: "A" },
-        { id: "B", name: getI18nText('axisB'), colorClass: "B" },
-        { id: "C", name: getI18nText('axisC'), colorClass: "C" }
-      ];
-
-      const totalGroups = size + 1;
       const isCompact = size >= 6;
-      const cols = size <= 5 ? totalGroups : Math.min(totalGroups, Math.ceil(totalGroups / 2));
+      const cols = size <= 5 ? size + 1 : Math.min(size + 1, Math.ceil((size + 1) / 2));
 
-      for (let ax of axes) {
+      const makeBtn = (label, axis, ringIdx, dir, isWhole = false) => {
+        const btn = document.createElement("button");
+        btn.className = `move-btn${isCompact ? " compact" : ""}${isWhole ? " whole-cube" : ""}`;
+        btn.textContent = label;
+        btn.onclick = () => rotate(axis, ringIdx, dir);
+        btn.onmouseenter = () => { if (puzzle) puzzle.hoverPreview = { axis, ringIdx, dir }; };
+        btn.onmouseleave = () => {
+          if (puzzle?.hoverPreview?.axis === axis && puzzle.hoverPreview.ringIdx === ringIdx) puzzle.hoverPreview = null;
+        };
+        return btn;
+      };
+
+      for (const ax of AXES) {
         const row = document.createElement("div");
-        row.className = "control-row";
+        row.className = "control-row panel-box";
 
-        const label = document.createElement("div");
-        label.className = `row-label ${ax.colorClass}`;
-        label.textContent = ax.name;
-        row.appendChild(label);
+        const lbl = document.createElement("div");
+        lbl.className = `row-label ${ax}`;
+        lbl.textContent = t(`axis${ax}`);
+        row.appendChild(lbl);
 
         const grid = document.createElement("div");
         grid.className = "layers-grid";
         grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
 
-        const labels = getLayerLabels(size, ax.id);
-
+        const labels = getLayerLabels(size, ax);
         for (let r = size - 1; r >= 0; r--) {
-          const btnGroup = document.createElement("div");
-          btnGroup.className = isCompact ? "btn-group stacked" : "btn-group";
-
-          const sym = labels[r];
-          const isUFR = /[UFRufr]$/.test(sym);
-
-          const btnPos = document.createElement("button");
-          btnPos.className = "move-btn";
-          btnPos.textContent = isUFR ? sym : `${sym}'`;
-          btnPos.onclick = () => rotate(ax.id, r, 1);
-          bindPreviewEvents(btnPos, ax.id, r, 1);
-
-          const btnNeg = document.createElement("button");
-          btnNeg.className = "move-btn";
-          btnNeg.textContent = isUFR ? `${sym}'` : sym;
-          btnNeg.onclick = () => rotate(ax.id, r, -1);
-          bindPreviewEvents(btnNeg, ax.id, r, -1);
-
-          if (isCompact) {
-            btnPos.style.fontSize = btnNeg.style.fontSize = "11px";
-            btnPos.style.padding = btnNeg.style.padding = "5px 2px";
-          }
-
-          btnGroup.appendChild(btnPos);
-          btnGroup.appendChild(btnNeg);
-          grid.appendChild(btnGroup);
+          const grp = document.createElement("div");
+          grp.className = isCompact ? "btn-group stacked" : "btn-group";
+          const sym = labels[r], isUFR = /[UFRufr]$/.test(sym);
+          grp.append(
+            makeBtn(isUFR ? sym : `${sym}'`, ax, r, 1),
+            makeBtn(isUFR ? `${sym}'` : sym, ax, r, -1)
+          );
+          grid.appendChild(grp);
         }
 
-        const wholeGroup = document.createElement("div");
-        wholeGroup.className = isCompact ? "btn-group stacked" : "btn-group";
-
-        const labelPos = ax.id === "A" ? "y" : (ax.id === "B" ? "z" : "x");
-        const labelNeg = `${labelPos}'`;
-
-        const wPos = document.createElement("button");
-        wPos.className = "move-btn whole-cube";
-        wPos.textContent = labelPos;
-        wPos.onclick = () => rotate(ax.id, "ALL", 1);
-        bindPreviewEvents(wPos, ax.id, "ALL", 1);
-
-        const wNeg = document.createElement("button");
-        wNeg.className = "move-btn whole-cube";
-        wNeg.textContent = labelNeg;
-        wNeg.onclick = () => rotate(ax.id, "ALL", -1);
-        bindPreviewEvents(wNeg, ax.id, "ALL", -1);
-
-        if (isCompact) {
-          wPos.style.fontSize = wNeg.style.fontSize = "11px";
-          wPos.style.padding = wNeg.style.padding = "5px 2px";
-        }
-
-        wholeGroup.appendChild(wPos);
-        wholeGroup.appendChild(wNeg);
-        grid.appendChild(wholeGroup);
+        const wholeGrp = document.createElement("div");
+        wholeGrp.className = isCompact ? "btn-group stacked" : "btn-group";
+        const wSym = ax === "A" ? "y" : ax === "B" ? "z" : "x";
+        wholeGrp.append(makeBtn(wSym, ax, "ALL", 1, true), makeBtn(`${wSym}'`, ax, "ALL", -1, true));
+        grid.appendChild(wholeGrp);
 
         row.appendChild(grid);
         container.appendChild(row);
@@ -2024,635 +1376,408 @@
     }
 
     // =========================================================================
-    // キャンバス操作（2Dリング回転 / ズーム＆パン / 3Dキューブ視点回転）
+    // キャンバス操作（2Dドラッグ回転 / ズーム＆パン / 3D視点回転）
     // =========================================================================
-    let isDragging = false;
-    let isRotatingRing = false;
-    let isOrbiting3D = false;
-    let isPinching = false;
-    let startX = 0, startY = 0;
-    let startLx = 0, startLy = 0;
-    let orbitStartX = 0, orbitStartY = 0, orbitStartYaw = 0, orbitStartPitch = 0;
-    let pinchStartDist = 0, pinchStartScale = 1;
-    let pinchAnchorLocal = { x: 0, y: 0 };
-    let candidateRings = [];
-    let isHovering3D = false;
+    const drag = { mode: null, sx: 0, sy: 0, lx: 0, ly: 0, yaw: 0, pitch: 0, pinchDist: 0, pinchScale: 1, anchor: null, rings: [], hover3D: false };
 
-    function clientToCanvas(clientX, clientY) {
-      const rect = canvas.getBoundingClientRect();
-      return {
-        x: (clientX - rect.left) * (WIDTH / rect.width),
-        y: (clientY - rect.top) * (HEIGHT / rect.height)
-      };
-    }
-
-    function isIn3DBox(pt) {
-      return show3D &&
-        pt.x >= CUBE3D_BOX.x && pt.x <= CUBE3D_BOX.x + CUBE3D_BOX.w &&
-        pt.y >= CUBE3D_BOX.y && pt.y <= CUBE3D_BOX.y + CUBE3D_BOX.h;
-    }
-
-    function getLocalCoords(canvasX, canvasY) {
-      if (!puzzle) return { x: canvasX, y: canvasY };
-      return {
-        x: (canvasX - puzzle.offsetX - puzzle.cx) / puzzle.zoomScale + puzzle.cx,
-        y: (canvasY - puzzle.offsetY - puzzle.cy) / puzzle.zoomScale + puzzle.cy
-      };
-    }
+    const clientToCanvas = (cx, cy) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: (cx - r.left) * (WIDTH / r.width), y: (cy - r.top) * (HEIGHT / r.height) };
+    };
+    const isIn3DBox = p => show3D && p.x >= CUBE3D_BOX.x && p.x <= CUBE3D_BOX.x + CUBE3D_BOX.w && p.y >= CUBE3D_BOX.y && p.y <= CUBE3D_BOX.y + CUBE3D_BOX.h;
+    const toLocal = (x, y) => ({ x: (x - puzzle.offsetX - puzzle.cx) / puzzle.zoomScale + puzzle.cx, y: (y - puzzle.offsetY - puzzle.cy) / puzzle.zoomScale + puzzle.cy });
 
     function clampOffsets() {
       if (!puzzle) return;
-      if (puzzle.zoomScale <= 1.0) {
-        puzzle.offsetX = 0;
-        puzzle.offsetY = 0;
-        return;
-      }
-      const maxOffsetX = 480 * (puzzle.zoomScale - 1);
-      const maxOffsetY = 330 * (puzzle.zoomScale - 1);
-      puzzle.offsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, puzzle.offsetX));
-      puzzle.offsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, puzzle.offsetY));
+      if (puzzle.zoomScale <= 1) { puzzle.offsetX = puzzle.offsetY = 0; return; }
+      const mx = 480 * (puzzle.zoomScale - 1), my = 330 * (puzzle.zoomScale - 1);
+      puzzle.offsetX = Math.max(-mx, Math.min(mx, puzzle.offsetX));
+      puzzle.offsetY = Math.max(-my, Math.min(my, puzzle.offsetY));
     }
 
-    function setZoomAtPoint(newScale, canvasX, canvasY) {
-      if (!puzzle) return;
-      const clampedScale = Math.max(1.0, Math.min(5.0, newScale));
-      const local = getLocalCoords(canvasX, canvasY);
-      puzzle.zoomScale = clampedScale;
-      puzzle.offsetX = canvasX - puzzle.cx - (local.x - puzzle.cx) * clampedScale;
-      puzzle.offsetY = canvasY - puzzle.cy - (local.y - puzzle.cy) * clampedScale;
+    function syncZoomUI(scale) {
+      $("zoomRange").value = scale.toFixed(1);
+      $("zoomVal").textContent = scale.toFixed(1) + "x";
+      updateCursor();
+    }
+
+    function setZoomAt(newScale, cx, cy) {
+      const s = Math.max(1, Math.min(5, newScale));
+      const loc = toLocal(cx, cy);
+      puzzle.zoomScale = s;
+      puzzle.offsetX = cx - puzzle.cx - (loc.x - puzzle.cx) * s;
+      puzzle.offsetY = cy - puzzle.cy - (loc.y - puzzle.cy) * s;
       clampOffsets();
-      document.getElementById("zoomRange").value = clampedScale.toFixed(1);
-      document.getElementById("zoomVal").textContent = clampedScale.toFixed(1) + "x";
-      updateCanvasCursor();
-    }
-
-    function findSlotAtLocal(lx, ly) {
-      if (!puzzle) return -1;
-      let clickedSlotIdx = -1;
-      let minD = Infinity;
-      const clickRadius = Math.max(puzzle.ball_radius * 1.75, 10 / puzzle.zoomScale);
-      for (let i = 0; i < puzzle.slots.length; i++) {
-        const d = Math.hypot(puzzle.slots[i][0] - lx, puzzle.slots[i][1] - ly);
-        if (d < clickRadius && d < minD) {
-          minD = d;
-          clickedSlotIdx = i;
-        }
-      }
-      return clickedSlotIdx;
-    }
-
-    canvas.addEventListener('wheel', (e) => {
-      if (!puzzle) return;
-      const pt = clientToCanvas(e.clientX, e.clientY);
-      if (isIn3DBox(pt)) return;
-      e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
-      setZoomAtPoint(puzzle.zoomScale * factor, pt.x, pt.y);
-    }, { passive: false });
-
-    canvas.addEventListener('dblclick', (e) => {
-      if (!puzzle) return;
-      const pt = clientToCanvas(e.clientX, e.clientY);
-      if (isIn3DBox(pt)) {
-        camYaw = DEFAULT_3D_YAW;
-        camPitch = DEFAULT_3D_PITCH;
-        return;
-      }
-      const local = getLocalCoords(pt.x, pt.y);
-      if (findSlotAtLocal(local.x, local.y) === -1) resetZoom();
-    });
-
-    canvas.addEventListener('mousedown', dragStart);
-    canvas.addEventListener('mousemove', dragMove);
-    canvas.addEventListener('mouseup', dragEnd);
-    canvas.addEventListener('mouseleave', () => {
-      isHovering3D = false;
-      if (puzzle) {
-        puzzle.hoveredSlotIdx = -1;
-        if (isRotatingRing) puzzle.hoverPreview = null;
-      }
-      dragEnd();
-    });
-
-    canvas.addEventListener('touchstart', dragStart, { passive: false });
-    canvas.addEventListener('touchmove', dragMove, { passive: false });
-    canvas.addEventListener('touchend', dragEnd);
-    canvas.addEventListener('touchcancel', dragEnd);
-
-    function updateCanvasCursor() {
-      if (!puzzle) return;
-      if (isRotatingRing || isDragging || isOrbiting3D) canvas.style.cursor = 'grabbing';
-      else if (isHovering3D) canvas.style.cursor = 'grab';
-      else if (puzzle.hoveredSlotIdx !== -1) canvas.style.cursor = 'pointer';
-      else if (puzzle.zoomScale > 1.0) canvas.style.cursor = 'grab';
-      else canvas.style.cursor = 'default';
-    }
-
-    function dragStart(e) {
-      if (!puzzle) return;
-
-      if (e.touches && e.touches.length === 2) {
-        isPinching = true;
-        isDragging = isRotatingRing = isOrbiting3D = false;
-        puzzle.hoverPreview = null;
-        const p1 = clientToCanvas(e.touches[0].clientX, e.touches[0].clientY);
-        const p2 = clientToCanvas(e.touches[1].clientX, e.touches[1].clientY);
-        pinchStartDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-        pinchStartScale = puzzle.zoomScale;
-        pinchAnchorLocal = getLocalCoords((p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
-        e.preventDefault();
-        return;
-      }
-
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      const pt = clientToCanvas(clientX, clientY);
-
-      // 3Dキューブ領域内のドラッグなら視点回転モード
-      if (isIn3DBox(pt)) {
-        isOrbiting3D = true;
-        orbitStartX = pt.x;
-        orbitStartY = pt.y;
-        orbitStartYaw = camYaw;
-        orbitStartPitch = camPitch;
-        updateCanvasCursor();
-        if (e.touches) e.preventDefault();
-        return;
-      }
-
-      const local = getLocalCoords(pt.x, pt.y);
-      const clickedSlotIdx = findSlotAtLocal(local.x, local.y);
-
-      if (clickedSlotIdx !== -1 && !puzzle.is_animating) {
-        isRotatingRing = true;
-        isDragging = false;
-        startLx = local.x;
-        startLy = local.y;
-
-        candidateRings = [];
-        for (let axis of ["A", "B", "C"]) {
-          const [cx, cy] = puzzle.centers[axis];
-          for (let r_idx = 0; r_idx < puzzle.size; r_idx++) {
-            const ring_indices = puzzle.ring_groups[`${axis}_${r_idx}`];
-            if (ring_indices && ring_indices.includes(clickedSlotIdx)) {
-              candidateRings.push({ axis, r_idx, cx, cy });
-            }
-          }
-        }
-      } else {
-        isRotatingRing = false;
-        if (puzzle.zoomScale > 1.0) {
-          isDragging = true;
-          startX = pt.x - puzzle.offsetX;
-          startY = pt.y - puzzle.offsetY;
-        }
-      }
-
-      updateCanvasCursor();
-      if (e.touches) e.preventDefault();
-    }
-
-    function dragMove(e) {
-      if (!puzzle) return;
-
-      if (isPinching && e.touches && e.touches.length === 2) {
-        const p1 = clientToCanvas(e.touches[0].clientX, e.touches[0].clientY);
-        const p2 = clientToCanvas(e.touches[1].clientX, e.touches[1].clientY);
-        const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-        if (pinchStartDist > 0) {
-          const newScale = Math.max(1.0, Math.min(5.0, pinchStartScale * (dist / pinchStartDist)));
-          const midX = (p1.x + p2.x) / 2;
-          const midY = (p1.y + p2.y) / 2;
-          puzzle.zoomScale = newScale;
-          puzzle.offsetX = midX - puzzle.cx - (pinchAnchorLocal.x - puzzle.cx) * newScale;
-          puzzle.offsetY = midY - puzzle.cy - (pinchAnchorLocal.y - puzzle.cy) * newScale;
-          clampOffsets();
-          document.getElementById("zoomRange").value = newScale.toFixed(1);
-          document.getElementById("zoomVal").textContent = newScale.toFixed(1) + "x";
-        }
-        e.preventDefault();
-        return;
-      }
-
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      const pt = clientToCanvas(clientX, clientY);
-
-      if (isOrbiting3D) {
-        camYaw = orbitStartYaw + (pt.x - orbitStartX) * 0.015;
-        camPitch = Math.max(-1.4, Math.min(1.4, orbitStartPitch + (pt.y - orbitStartY) * 0.015));
-        if (e.touches) e.preventDefault();
-        return;
-      }
-
-      const local = getLocalCoords(pt.x, pt.y);
-
-      if (isRotatingRing) {
-        const dx = local.x - startLx;
-        const dy = local.y - startLy;
-        const dragDist = Math.hypot(dx, dy);
-
-        const triggerThreshold = Math.max(12, puzzle.ball_radius * 1.1) / Math.sqrt(puzzle.zoomScale);
-        if (dragDist > 4 && candidateRings.length > 0) {
-          let bestCandidate = null;
-          let maxProjection = -Infinity;
-          let bestDirection = 1;
-
-          for (let cand of candidateRings) {
-            const vx = startLx - cand.cx;
-            const vy = startLy - cand.cy;
-            const distToCenter = Math.hypot(vx, vy);
-            if (distToCenter === 0) continue;
-
-            const tx = -vy / distToCenter;
-            const ty = vx / distToCenter;
-            const proj = dx * tx + dy * ty;
-            const absProj = Math.abs(proj);
-
-            if (absProj > maxProjection) {
-              maxProjection = absProj;
-              bestCandidate = cand;
-              bestDirection = proj > 0 ? 1 : -1;
-            }
-          }
-
-          if (bestCandidate) {
-            puzzle.hoverPreview = { axis: bestCandidate.axis, ringIdx: bestCandidate.r_idx, dir: bestDirection };
-            if (dragDist > triggerThreshold && maxProjection > triggerThreshold * 0.65) {
-              rotate(bestCandidate.axis, bestCandidate.r_idx, bestDirection);
-              isRotatingRing = false;
-              puzzle.hoverPreview = null;
-            }
-          }
-        }
-      } else if (isDragging) {
-        puzzle.offsetX = pt.x - startX;
-        puzzle.offsetY = pt.y - startY;
-        clampOffsets();
-      } else if (!e.touches) {
-        isHovering3D = isIn3DBox(pt);
-        puzzle.hoveredSlotIdx = isHovering3D ? -1 : findSlotAtLocal(local.x, local.y);
-      }
-
-      updateCanvasCursor();
-      if (e.touches) e.preventDefault();
-    }
-
-    function dragEnd(e) {
-      if (e && e.touches && e.touches.length > 0) return;
-      isDragging = false;
-      isRotatingRing = false;
-      isOrbiting3D = false;
-      isPinching = false;
-      if (puzzle) puzzle.hoverPreview = null;
-      updateCanvasCursor();
+      syncZoomUI(s);
     }
 
     function adjustZoom(val) {
       if (!puzzle) return;
-      const oldScale = puzzle.zoomScale;
-      puzzle.zoomScale = parseFloat(val);
-      document.getElementById("zoomVal").textContent = puzzle.zoomScale.toFixed(1) + "x";
-      if (puzzle.zoomScale <= 1.0) {
-        puzzle.offsetX = 0;
-        puzzle.offsetY = 0;
-      } else {
-        const ratio = (puzzle.zoomScale - 1) / (oldScale > 1 ? (oldScale - 1) : 1);
-        puzzle.offsetX *= ratio;
-        puzzle.offsetY *= ratio;
-        clampOffsets();
+      const old = puzzle.zoomScale, s = parseFloat(val);
+      puzzle.zoomScale = s;
+      if (s <= 1) puzzle.offsetX = puzzle.offsetY = 0;
+      else {
+        const k = (s - 1) / (old > 1 ? old - 1 : 1);
+        puzzle.offsetX *= k; puzzle.offsetY *= k; clampOffsets();
       }
-      updateCanvasCursor();
+      syncZoomUI(s);
     }
 
     function resetZoom() {
       if (!puzzle) return;
-      puzzle.zoomScale = 1.0;
-      puzzle.offsetX = 0;
-      puzzle.offsetY = 0;
-      document.getElementById("zoomRange").value = "1";
-      document.getElementById("zoomVal").textContent = "1.0x";
-      updateCanvasCursor();
+      puzzle.zoomScale = 1; puzzle.offsetX = puzzle.offsetY = 0;
+      syncZoomUI(1);
     }
 
-    // =========================================================================
-    // モード切替・セーブ/ロード・シーケンス実行
-    // =========================================================================
-    function switchMode(size) {
-      if (puzzle && (puzzle.is_animating || puzzle.move_queue.length > 0)) return;
-      currentMode = size;
+    function findSlot(lx, ly) {
+      let best = -1, minD = Infinity;
+      const lim = Math.max(puzzle.ball_radius * 1.75, 10 / puzzle.zoomScale);
+      puzzle.slots.forEach((p, i) => {
+        const d = Math.hypot(p[0] - lx, p[1] - ly);
+        if (d < lim && d < minD) { minD = d; best = i; }
+      });
+      return best;
+    }
 
-      document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
-      if ([2, 3, 4, 5].includes(size)) {
-        const fixedBtn = document.getElementById(`mode-${size}`);
-        if (fixedBtn) fixedBtn.classList.add('active');
-        document.getElementById('mode-custom').textContent = getI18nText('customN');
+    function updateCursor() {
+      if (!puzzle) return;
+      canvas.style.cursor = drag.mode ? "grabbing" : drag.hover3D ? "grab" :
+        puzzle.hoveredSlotIdx !== -1 ? "pointer" : puzzle.zoomScale > 1 ? "grab" : "default";
+    }
+
+    canvas.addEventListener("wheel", e => {
+      if (!puzzle) return;
+      const pt = clientToCanvas(e.clientX, e.clientY);
+      if (isIn3DBox(pt)) return;
+      e.preventDefault();
+      setZoomAt(puzzle.zoomScale * (e.deltaY < 0 ? 1.15 : 1 / 1.15), pt.x, pt.y);
+    }, { passive: false });
+
+    canvas.addEventListener("dblclick", e => {
+      if (!puzzle) return;
+      const pt = clientToCanvas(e.clientX, e.clientY);
+      if (isIn3DBox(pt)) { camYaw = DEFAULT_3D.yaw; camPitch = DEFAULT_3D.pitch; return; }
+      const loc = toLocal(pt.x, pt.y);
+      if (findSlot(loc.x, loc.y) === -1) resetZoom();
+    });
+
+    function onDragStart(e) {
+      if (!puzzle) return;
+      if (e.touches?.length === 2) {
+        drag.mode = "pinch";
+        puzzle.hoverPreview = null;
+        const p1 = clientToCanvas(e.touches[0].clientX, e.touches[0].clientY);
+        const p2 = clientToCanvas(e.touches[1].clientX, e.touches[1].clientY);
+        drag.pinchDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        drag.pinchScale = puzzle.zoomScale;
+        drag.anchor = toLocal((p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+        return e.preventDefault();
+      }
+      const src = e.touches ? e.touches[0] : e;
+      const pt = clientToCanvas(src.clientX, src.clientY);
+
+      if (isIn3DBox(pt)) {
+        drag.mode = "orbit";
+        drag.sx = pt.x; drag.sy = pt.y; drag.yaw = camYaw; drag.pitch = camPitch;
       } else {
-        const customBtn = document.getElementById('mode-custom');
-        customBtn.classList.add('active');
-        customBtn.textContent = `${size}x${size}`;
+        const loc = toLocal(pt.x, pt.y);
+        const slot = findSlot(loc.x, loc.y);
+        if (slot !== -1 && !puzzle.is_animating) {
+          drag.mode = "ring";
+          drag.lx = loc.x; drag.ly = loc.y;
+          drag.rings = [];
+          for (const ax of AXES) {
+            const [cx, cy] = puzzle.centers[ax];
+            for (let r = 0; r < puzzle.size; r++) {
+              if (puzzle.ring_groups[`${ax}_${r}`]?.includes(slot)) drag.rings.push({ ax, r, cx, cy });
+            }
+          }
+        } else if (puzzle.zoomScale > 1) {
+          drag.mode = "pan";
+          drag.sx = pt.x - puzzle.offsetX;
+          drag.sy = pt.y - puzzle.offsetY;
+        }
+      }
+      updateCursor();
+      if (e.touches) e.preventDefault();
+    }
+
+    function onDragMove(e) {
+      if (!puzzle) return;
+      if (drag.mode === "pinch" && e.touches?.length === 2) {
+        const p1 = clientToCanvas(e.touches[0].clientX, e.touches[0].clientY);
+        const p2 = clientToCanvas(e.touches[1].clientX, e.touches[1].clientY);
+        const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        if (drag.pinchDist > 0) {
+          const s = Math.max(1, Math.min(5, drag.pinchScale * (dist / drag.pinchDist)));
+          puzzle.zoomScale = s;
+          puzzle.offsetX = (p1.x + p2.x) / 2 - puzzle.cx - (drag.anchor.x - puzzle.cx) * s;
+          puzzle.offsetY = (p1.y + p2.y) / 2 - puzzle.cy - (drag.anchor.y - puzzle.cy) * s;
+          clampOffsets();
+          syncZoomUI(s);
+        }
+        return e.preventDefault();
       }
 
+      const src = e.touches ? e.touches[0] : e;
+      const pt = clientToCanvas(src.clientX, src.clientY);
+
+      if (drag.mode === "orbit") {
+        camYaw = drag.yaw + (pt.x - drag.sx) * 0.015;
+        camPitch = Math.max(-1.4, Math.min(1.4, drag.pitch + (pt.y - drag.sy) * 0.015));
+      } else if (drag.mode === "ring") {
+        const loc = toLocal(pt.x, pt.y);
+        const dx = loc.x - drag.lx, dy = loc.y - drag.ly, d = Math.hypot(dx, dy);
+        const thresh = Math.max(12, puzzle.ball_radius * 1.1) / Math.sqrt(puzzle.zoomScale);
+        if (d > 4 && drag.rings.length) {
+          let best = null, maxP = -Infinity, dir = 1;
+          for (const c of drag.rings) {
+            const vx = drag.lx - c.cx, vy = drag.ly - c.cy, distC = Math.hypot(vx, vy);
+            if (!distC) continue;
+            const proj = (dx * -vy + dy * vx) / distC;
+            if (Math.abs(proj) > maxP) { maxP = Math.abs(proj); best = c; dir = proj > 0 ? 1 : -1; }
+          }
+          if (best) {
+            puzzle.hoverPreview = { axis: best.ax, ringIdx: best.r, dir };
+            if (d > thresh && maxP > thresh * 0.65) {
+              rotate(best.ax, best.r, dir);
+              drag.mode = null;
+              puzzle.hoverPreview = null;
+            }
+          }
+        }
+      } else if (drag.mode === "pan") {
+        puzzle.offsetX = pt.x - drag.sx;
+        puzzle.offsetY = pt.y - drag.sy;
+        clampOffsets();
+      } else if (!e.touches) {
+        drag.hover3D = isIn3DBox(pt);
+        puzzle.hoveredSlotIdx = drag.hover3D ? -1 : findSlot(toLocal(pt.x, pt.y).x, toLocal(pt.x, pt.y).y);
+      }
+
+      updateCursor();
+      if (e.touches) e.preventDefault();
+    }
+
+    function onDragEnd(e) {
+      if (e?.touches?.length > 0) return;
+      drag.mode = null;
+      if (puzzle) puzzle.hoverPreview = null;
+      updateCursor();
+    }
+
+    canvas.addEventListener("mousedown", onDragStart);
+    canvas.addEventListener("mousemove", onDragMove);
+    canvas.addEventListener("mouseup", onDragEnd);
+    canvas.addEventListener("mouseleave", () => { drag.hover3D = false; if (puzzle) puzzle.hoveredSlotIdx = -1; onDragEnd(); });
+    canvas.addEventListener("touchstart", onDragStart, { passive: false });
+    canvas.addEventListener("touchmove", onDragMove, { passive: false });
+    canvas.addEventListener("touchend", onDragEnd);
+    canvas.addEventListener("touchcancel", onDragEnd);
+
+    // =========================================================================
+    // モード切替・モーダル・セーブ/ロード・シーケンス実行
+    // =========================================================================
+    const isBusy = () => puzzle && (puzzle.is_animating || puzzle.move_queue.length > 0);
+    const openModal = id => { if (id !== "customModal" || !isBusy()) $(id).style.display = "flex"; };
+    const closeModal = id => ($(id).style.display = "none");
+
+    function updateModeButtons(size) {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      if ([2, 3, 4, 5].includes(size)) {
+        $(`mode-${size}`)?.classList.add("active");
+        $("mode-custom").textContent = t("customN");
+      } else {
+        $("mode-custom").classList.add("active");
+        $("mode-custom").textContent = `${size}x${size}`;
+      }
+    }
+
+    function switchMode(size) {
+      if (isBusy()) return;
+      currentMode = size;
+      updateModeButtons(size);
+      rebuildMovesMaps(size);
       clearHistory();
       resetZoom();
       puzzle = new MatrixGearPuzzle(size);
       createControls(size);
-      updateStatusBadges();
+      renderHistory();
     }
 
-    function openCustomModal() {
-      if (puzzle && (puzzle.is_animating || puzzle.move_queue.length > 0)) return;
-      document.getElementById("customModal").style.display = "flex";
-    }
-    function closeCustomModal() {
-      document.getElementById("customModal").style.display = "none";
-    }
     function submitCustomN() {
-      const inputVal = parseInt(document.getElementById("customNInput").value, 10);
-      if (isNaN(inputVal) || inputVal < 2 || inputVal > 13) {
-        showToast(getI18nText('alertInvalidN'), true);
-        return;
-      }
-      closeCustomModal();
-      switchMode(inputVal);
+      const n = parseInt($("customNInput").value, 10);
+      if (isNaN(n) || n < 2 || n > 13) return showToast(t("alertInvalidN"), true);
+      closeModal("customModal");
+      switchMode(n);
     }
+
+    const encodeSave = obj => btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+    const decodeSave = b64 => JSON.parse(decodeURIComponent(escape(atob(b64.trim()))));
 
     function openSaveLoadModal() {
-      document.getElementById("saveLoadModal").style.display = "flex";
+      openModal("saveLoadModal");
       updateBrowserStatusText();
-      document.getElementById("saveCodeArea").value = "";
-    }
-    function closeSaveLoadModal() {
-      document.getElementById("saveLoadModal").style.display = "none";
+      $("saveCodeArea").value = "";
     }
 
-    function createSaveDataObject() {
-      if (!puzzle) return null;
-      return {
-        size: currentMode,
-        ball_colors: puzzle.ball_colors,
-        moveHistory: moveHistory,
-        state_history: puzzle.state_history,
+    function createSaveData() {
+      return puzzle ? {
+        size: currentMode, ball_colors: puzzle.ball_colors,
+        moveHistory, state_history: puzzle.state_history,
         savedAt: new Date().toLocaleString()
-      };
+      } : null;
     }
 
-    function applySaveDataObject(data) {
-      if (!data || !data.size || !data.ball_colors) {
-        showToast(getI18nText('alertInvalidFormat'), true);
-        return false;
-      }
-      if (data.size > 13) {
-        showToast(getI18nText('alertInvalidN'), true);
-        return false;
-      }
-
+    function applySaveData(data) {
+      if (!data?.size || !data?.ball_colors) { showToast(t("alertInvalidFormat"), true); return false; }
+      if (data.size > 13) { showToast(t("alertInvalidN"), true); return false; }
       currentMode = data.size;
-      document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
-      if ([2, 3, 4, 5].includes(currentMode)) {
-        const targetBtn = document.getElementById(`mode-${currentMode}`);
-        if (targetBtn) targetBtn.classList.add('active');
-      } else {
-        const customBtn = document.getElementById('mode-custom');
-        customBtn.classList.add('active');
-        customBtn.textContent = `${currentMode}x${currentMode}`;
-      }
-
+      updateModeButtons(currentMode);
+      rebuildMovesMaps(currentMode);
       resetZoom();
       puzzle = new MatrixGearPuzzle(currentMode);
       createControls(currentMode);
-
       puzzle.ball_colors = [...data.ball_colors];
       moveHistory = [...(data.moveHistory || [])];
       puzzle.state_history = [...(data.state_history || [])];
-
-      const display = document.getElementById("historyDisplay");
-      display.textContent = formatHistory(moveHistory);
-      display.scrollLeft = display.scrollWidth;
-      updateStatusBadges();
+      renderHistory();
       return true;
     }
 
-    function saveToBrowser() {
-      const dataObj = createSaveDataObject();
-      if (!dataObj) return;
+    function updateBrowserStatusText() {
+      const raw = localStorage.getItem("gear_puzzle_autosave");
+      if (!raw) return ($("browserStatus").textContent = t("statusNoSave"));
       try {
-        localStorage.setItem("gear_puzzle_autosave", JSON.stringify(dataObj));
+        const p = JSON.parse(raw);
+        $("browserStatus").textContent = t("statusLastSaved").replace("{date}", p.savedAt).replace("{size}", p.size);
+      } catch { $("browserStatus").textContent = t("statusParseError"); }
+    }
+
+    function saveToBrowser() {
+      try {
+        localStorage.setItem("gear_puzzle_autosave", JSON.stringify(createSaveData()));
         updateBrowserStatusText();
-        showToast(getI18nText('alertBrowserSaveSuccess'));
-      } catch (err) {
-        showToast(getI18nText('alertBrowserSaveFail') + err.message, true);
-      }
+        showToast(t("alertBrowserSaveSuccess"));
+      } catch (e) { showToast(t("alertBrowserSaveFail") + e.message, true); }
     }
 
     function loadFromBrowser() {
       try {
         const raw = localStorage.getItem("gear_puzzle_autosave");
-        if (!raw) { showToast(getI18nText('alertBrowserNoSave'), true); return; }
-        if (applySaveDataObject(JSON.parse(raw))) closeSaveLoadModal();
-      } catch (err) {
-        showToast(getI18nText('alertBrowserLoadFail') + err.message, true);
-      }
-    }
-
-    function updateBrowserStatusText() {
-      const label = document.getElementById("browserStatus");
-      const raw = localStorage.getItem("gear_puzzle_autosave");
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          label.textContent = getI18nText('statusLastSaved')
-            .replace('{date}', parsed.savedAt)
-            .replace('{size}', parsed.size);
-        } catch (e) {
-          label.textContent = getI18nText('statusParseError');
-        }
-      } else {
-        label.textContent = getI18nText('statusNoSave');
-      }
+        if (!raw) return showToast(t("alertBrowserNoSave"), true);
+        if (applySaveData(JSON.parse(raw))) closeModal("saveLoadModal");
+      } catch (e) { showToast(t("alertBrowserLoadFail") + e.message, true); }
     }
 
     function saveToTxtFile() {
-      const dataObj = createSaveDataObject();
-      if (!dataObj) return;
       try {
-        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(dataObj))));
-        const blob = new Blob([b64], { type: "text/plain;charset=utf-8" });
-        const now = new Date();
-        const dateStr = now.getFullYear() +
-          String(now.getMonth() + 1).padStart(2, '0') +
-          String(now.getDate()).padStart(2, '0') + "_" +
-          String(now.getHours()).padStart(2, '0') +
-          String(now.getMinutes()).padStart(2, '0');
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = `cube_save_${dataObj.size}x${dataObj.size}_${dateStr}.txt`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(link.href);
-      } catch (err) {
-        showToast(getI18nText('alertFileSaveFail') + err.message, true);
-      }
+        const data = createSaveData();
+        const blob = new Blob([encodeSave(data)], { type: "text/plain;charset=utf-8" });
+        const d = new Date(), pad2 = n => String(n).padStart(2, "0");
+        const stamp = `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}`;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `cube_save_${data.size}x${data.size}_${stamp}.txt`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      } catch (e) { showToast(t("alertFileSaveFail") + e.message, true); }
     }
 
-    function triggerFileImport() {
-      document.getElementById("txtFileInput").click();
-    }
-
-    function importFromFile(event) {
-      const file = event.target.files[0];
+    function importFromFile(e) {
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const dataObj = JSON.parse(decodeURIComponent(escape(atob(e.target.result.trim()))));
-          if (applySaveDataObject(dataObj)) closeSaveLoadModal();
-        } catch (err) {
-          showToast(getI18nText('alertFileLoadFail') + err.message, true);
-        }
-        event.target.value = "";
+      reader.onload = ev => {
+        try { if (applySaveData(decodeSave(ev.target.result))) closeModal("saveLoadModal"); }
+        catch (err) { showToast(t("alertFileLoadFail") + err.message, true); }
+        e.target.value = "";
       };
-      reader.onerror = function () {
-        showToast(getI18nText('alertFileError'), true);
-        event.target.value = "";
-      };
+      reader.onerror = () => { showToast(t("alertFileError"), true); e.target.value = ""; };
       reader.readAsText(file);
     }
 
-    function exportToText() {
-      const dataObj = createSaveDataObject();
-      if (!dataObj) return;
+    async function exportToText() {
       try {
-        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(dataObj))));
-        const area = document.getElementById("saveCodeArea");
-        area.value = b64;
-        area.select();
-        document.execCommand('copy');
-        showToast(getI18nText('alertExportSuccess'));
-      } catch (err) {
-        showToast(getI18nText('alertExportFail') + err.message, true);
-      }
+        const code = encodeSave(createSaveData());
+        $("saveCodeArea").value = code;
+        await copyText(code);
+        showToast(t("alertExportSuccess"));
+      } catch (e) { showToast(t("alertExportFail") + e.message, true); }
     }
 
     function importFromText() {
-      const b64 = document.getElementById("saveCodeArea").value.trim();
-      if (!b64) { showToast(getI18nText('alertImportPlaceholder'), true); return; }
-      try {
-        const dataObj = JSON.parse(decodeURIComponent(escape(atob(b64))));
-        if (applySaveDataObject(dataObj)) closeSaveLoadModal();
-      } catch (err) {
-        showToast(getI18nText('alertImportFail') + err.message, true);
-      }
+      const b64 = $("saveCodeArea").value.trim();
+      if (!b64) return showToast(t("alertImportPlaceholder"), true);
+      try { if (applySaveData(decodeSave(b64))) closeModal("saveLoadModal"); }
+      catch (e) { showToast(t("alertImportFail") + e.message, true); }
     }
 
     function rotate(axis, ringIdx, dir) {
       if (!puzzle) return;
-      if (!puzzle.is_animating && puzzle.move_queue.length === 0) {
-        puzzle.trigger_rotation(axis, ringIdx, dir);
-      } else if (puzzle.move_queue.length < 10) {
-        puzzle.move_queue.push([axis, ringIdx, dir]);
-      }
+      if (!isBusy()) puzzle.trigger_rotation(axis, ringIdx, dir);
+      else if (puzzle.move_queue.length < 10) puzzle.move_queue.push([axis, ringIdx, dir]);
     }
 
     function scramblePuzzle() {
-      if (!puzzle || puzzle.is_animating || puzzle.move_queue.length > 0) return;
-      const stepsMap = { 2: 11, 3: 21, 4: 40, 5: 60, 6: 80, 7: 100 };
-      puzzle.scramble(stepsMap[currentMode] || currentMode * 14);
+      if (!puzzle || isBusy()) return;
+      const steps = { 2: 11, 3: 21, 4: 40, 5: 60, 6: 80, 7: 100 }[currentMode] || currentMode * 14;
+      puzzle.scramble(steps);
     }
 
     function resetPuzzle() {
-      if (!puzzle || puzzle.is_animating || puzzle.move_queue.length > 0) return;
+      if (!puzzle || isBusy()) return;
       puzzle.reset_puzzle_colors();
       clearHistory();
     }
 
     function undoPuzzle() {
-      if (!puzzle || puzzle.is_animating || puzzle.move_queue.length > 0) return;
-      if (puzzle.state_history.length === 0) return;
-
+      if (!puzzle || isBusy() || !puzzle.state_history.length) return;
       puzzle.ball_colors = puzzle.state_history.pop();
-      if (moveHistory.length > 0) {
-        moveHistory.pop();
-        const display = document.getElementById("historyDisplay");
-        display.textContent = formatHistory(moveHistory);
-        display.scrollLeft = display.scrollWidth;
-      }
-      updateStatusBadges();
+      moveHistory.pop();
+      renderHistory();
     }
 
-    function parseSequenceString(input) {
-      if (!input) return [];
-      const moves = input.split(/\s+/);
-      const mappedMoves = [];
-      const currentMap = generateMovesMap(currentMode);
-
-      for (let move of moves) {
-        let count = 1;
-        let baseMove = move;
-        if (move.endsWith("2")) { count = 2; baseMove = move.slice(0, -1); }
-        else if (move.endsWith("2'")) { count = 2; baseMove = move.slice(0, -2) + "'"; }
-
-        if (currentMap[baseMove]) {
-          for (let i = 0; i < count; i++) {
-            mappedMoves.push({ params: currentMap[baseMove], symbol: move });
-          }
-        }
+    function parseSequence(str) {
+      const out = [];
+      for (const m of str.split(/\s+/)) {
+        let cnt = 1, base = m;
+        if (m.endsWith("2")) { cnt = 2; base = m.slice(0, -1); }
+        else if (m.endsWith("2'")) { cnt = 2; base = m.slice(0, -2) + "'"; }
+        if (currentMovesMap[base]) for (let i = 0; i < cnt; i++) out.push(currentMovesMap[base]);
       }
-      return mappedMoves;
+      return out;
+    }
+
+    function runTokens(tokens, remainingText) {
+      const parsed = parseSequence(tokens);
+      if (!parsed.length) return showToast(t("alertNoSequence"), true);
+      $("sequenceInput").value = remainingText;
+      const first = parsed.shift();
+      puzzle.move_queue = parsed;
+      puzzle.trigger_rotation(...first);
     }
 
     function playSequence() {
-      if (!puzzle || puzzle.is_animating || puzzle.move_queue.length > 0) return;
-      const inputEl = document.getElementById("sequenceInput");
-      const input = inputEl.value.trim();
-      if (!input) return;
-
-      const parsed = parseSequenceString(input);
-      if (parsed.length > 0) {
-        inputEl.value = "";
-        const firstMove = parsed.shift();
-        puzzle.move_queue = parsed.map(m => m.params);
-        puzzle.trigger_rotation(firstMove.params[0], firstMove.params[1], firstMove.params[2]);
-      } else {
-        showToast(getI18nText('alertNoSequence'), true);
-      }
+      if (!puzzle || isBusy()) return;
+      const val = $("sequenceInput").value.trim();
+      if (val) runTokens(val, "");
     }
 
     function playNextStep() {
-      if (!puzzle || puzzle.is_animating || puzzle.move_queue.length > 0) return;
-      const inputEl = document.getElementById("sequenceInput");
-      const input = inputEl.value.trim();
-      if (!input) return;
-
-      const rawMoves = input.split(/\s+/);
-      if (rawMoves.length === 0 || rawMoves[0] === "") return;
-
-      const parsedSingle = parseSequenceString(rawMoves[0]);
-      if (parsedSingle.length > 0) {
-        const firstMoveObj = parsedSingle.shift();
-        puzzle.move_queue = parsedSingle.map(m => m.params);
-        rawMoves.shift();
-        inputEl.value = rawMoves.join(" ");
-        puzzle.trigger_rotation(firstMoveObj.params[0], firstMoveObj.params[1], firstMoveObj.params[2]);
-      } else {
-        showToast(getI18nText('alertNoSequence'), true);
-      }
+      if (!puzzle || isBusy()) return;
+      const parts = $("sequenceInput").value.trim().split(/\s+/).filter(Boolean);
+      if (parts.length) runTokens(parts[0], parts.slice(1).join(" "));
     }
 
-    document.getElementById("sequenceInput").addEventListener("keypress", function (e) {
-      if (e.key === "Enter") playSequence();
-    });
+    $("sequenceInput").addEventListener("keypress", e => { if (e.key === "Enter") playSequence(); });
 
     function gameLoop(now) {
-      if (puzzle) {
-        puzzle.update(now);
-        puzzle.draw(ctx);
-      }
+      if (puzzle) { puzzle.update(now); puzzle.draw(ctx); }
       requestAnimationFrame(gameLoop);
     }
 
-    window.onload = function () {
+    window.onload = () => {
       applyLocalization();
       switchMode(3);
       requestAnimationFrame(gameLoop);
