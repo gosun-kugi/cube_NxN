@@ -4,6 +4,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1017">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Speed Cube">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Lightweight N x N planar & 3D Speed Cube Simulator">
   <title>Speed Cube Simulator (N x N)</title>
   <style>
     :root {
@@ -23,7 +29,7 @@
 
     body {
       margin: 0;
-      padding: 8px;
+      padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
       background: radial-gradient(circle at 50% 0%, #171e2e 0%, var(--bg-base) 70%);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       display: flex;
@@ -86,6 +92,8 @@
     .mode-btn.active { background: var(--accent-blue); color: #fff; box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4); }
     .mode-btn.utility-btn { flex: none; padding: 8px 12px; color: #60a5fa; }
     .mode-btn.utility-btn:hover { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+    .mode-btn.install-btn { display: none; color: #34d399; }
+    .mode-btn.install-btn:hover { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
 
     /* キャンバス領域 */
     .canvas-area {
@@ -326,7 +334,7 @@
     /* トースト＆モーダル */
     .toast {
       position: fixed;
-      bottom: 18px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%) translateY(16px);
       padding: 9px 16px;
@@ -439,6 +447,7 @@
         <button class="mode-btn" onclick="switchMode(5)" id="mode-5">5x5</button>
         <button class="mode-btn" onclick="openModal('customModal')" id="mode-custom" data-i18n="customN">NxN</button>
         <button class="mode-btn utility-btn" onclick="openSaveLoadModal()" data-i18n="saveLoad" title="Save & Restore">💾</button>
+        <button class="mode-btn utility-btn install-btn" id="pwaInstallBtn" onclick="installPWA()" title="Install App">📲</button>
       </div>
 
       <div class="canvas-area">
@@ -554,6 +563,74 @@
 
   <script>
     // =========================================================================
+    // PWA 初期化（アプリアイコン & 動的 Manifest & インストールボタン制御）
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function initPWA() {
+      // 3色リング＋キューブ風アプリアイコンをインラインSVGで生成
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#0d1017"/>
+        <circle cx="256" cy="186" r="118" fill="none" stroke="#ef4444" stroke-width="26"/>
+        <circle cx="195" cy="292" r="118" fill="none" stroke="#3b82f6" stroke-width="26"/>
+        <circle cx="317" cy="292" r="118" fill="none" stroke="#10b981" stroke-width="26"/>
+        <circle cx="256" cy="256" r="46" fill="#ffe01a" stroke="#0d1017" stroke-width="14"/>
+      </svg>`;
+      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+
+      const addLink = (rel, href) => {
+        const l = document.createElement("link");
+        l.rel = rel;
+        l.href = href;
+        document.head.appendChild(l);
+      };
+      addLink("icon", iconUrl);
+      addLink("apple-touch-icon", iconUrl);
+
+      // 動的 Web App Manifest（HTTPS/localhost環境でホーム画面追加・全画面起動に対応）
+      const startUrl = location.protocol.startsWith("http") ? location.href.split("#")[0] : "./";
+      const manifest = {
+        name: "Speed Cube Simulator (N x N)",
+        short_name: "Speed Cube",
+        description: "Lightweight N x N planar & 3D Speed Cube Simulator",
+        start_url: startUrl,
+        display: "standalone",
+        background_color: "#0d1017",
+        theme_color: "#0d1017",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      addLink("manifest", "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest)));
+
+      // インストールプロンプト検知（Chrome / Edge / Android）
+      window.addEventListener("beforeinstallprompt", e => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        $("pwaInstallBtn").style.display = "inline-block";
+      });
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        $("pwaInstallBtn").style.display = "none";
+        showToast(t("pwaInstalled"));
+      });
+
+      // 同一ディレクトリに任意で sw.js を配置した場合のみ自動登録（単体利用でもエラーを出さない）
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    }
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      $("pwaInstallBtn").style.display = "none";
+    }
+
+    // =========================================================================
     // ユーティリティ & ローカライズ ([en, ja] 形式)
     // =========================================================================
     const $ = id => document.getElementById(id);
@@ -563,6 +640,7 @@
       title: ["Speed Cube Simulator (N x N)", "キューブシミュレーター (N x N)"],
       customN: ["NxN", "NxN"],
       saveLoad: ["💾", "💾"],
+      pwaInstalled: ["App installed!", "アプリをインストールしました！"],
       scramble: ["Scramble", "シャッフル"],
       reset: ["Reset", "リセット"],
       image: ["Image", "画像コピー"],
@@ -651,7 +729,7 @@
     }
 
     // =========================================================================
-    // グローバル状態・定数
+    // グローバル状態・オンデマンド描画スケジューラ
     // =========================================================================
     const canvas = $("puzzleCanvas");
     const ctx = canvas.getContext("2d");
@@ -670,11 +748,28 @@
     let camYaw = DEFAULT_3D.yaw, camPitch = DEFAULT_3D.pitch;
     let currentMode = 3, puzzle = null;
     let moveHistory = [], currentMovesMap = {}, reverseMovesMap = {};
+    let renderScheduled = false;
+
+    // 変更があったときだけ1フレーム描画を予約するオンデマンド描画
+    function requestRender() {
+      if (renderScheduled) return;
+      renderScheduled = true;
+      requestAnimationFrame(renderFrame);
+    }
+
+    function renderFrame(now) {
+      renderScheduled = false;
+      if (!puzzle) return;
+      puzzle.update(now);
+      puzzle.draw(ctx);
+      if (puzzle.is_animating) requestRender();
+    }
 
     function setupCanvasResolution() {
       currentDpr = Math.min(window.devicePixelRatio || 1, 2.5);
       canvas.width = Math.round(WIDTH * currentDpr);
       canvas.height = Math.round(HEIGHT * currentDpr);
+      requestRender();
     }
     setupCanvasResolution();
     window.addEventListener("resize", setupCanvasResolution);
@@ -776,8 +871,8 @@
       }, "image/png");
     }
 
-    function toggle3D() { show3D = !show3D; $("toggle3DBtn").classList.toggle("active", show3D); }
-    function toggleLabels() { showLabels = !showLabels; $("toggleLabelsBtn").classList.toggle("active", showLabels); }
+    function toggle3D() { show3D = !show3D; $("toggle3DBtn").classList.toggle("active", show3D); requestRender(); }
+    function toggleLabels() { showLabels = !showLabels; $("toggleLabelsBtn").classList.toggle("active", showLabels); requestRender(); }
     function toggleSpeed() {
       fastMode = !fastMode;
       const btn = $("toggleSpeedBtn");
@@ -789,7 +884,6 @@
     // =========================================================================
     // 軽量3Dキューブ描画（全6面を共通テーブルで統一処理）
     // =========================================================================
-    // axes: [固定軸, r1軸, r2軸], ci: [固定座標idx, r1座標idx, r2座標idx]
     const CUBE_FACES = [
       { n: [1, 0, 0],  off: 0, val:  1, fixedR:  0, axes: ["C", "A", "B"], ci: [0, 1, 2] }, // R
       { n: [-1, 0, 0], off: 1, val: -1, fixedR: -1, axes: ["C", "A", "B"], ci: [0, 1, 2] }, // L
@@ -859,17 +953,14 @@
             return project(p[0], p[1], p[2], rotAxis, cosR, sinR);
           };
 
-          // スラブ本体面
           drawQuad([
             makePt(b0, min1, min2), makePt(b0, min1, max2),
             makePt(b0, max1, max2), makePt(b0, max1, min2)
           ], "#0d111a", "rgba(255,255,255,0.12)");
 
-          // 外表面でなければ切り口なので黒塗りのみ
           const targetR = f.fixedR < 0 ? N - 1 : 0;
           if (targetR < rRanges[a0][0] || targetR > rRanges[a0][1]) continue;
 
-          // 外表面のステッカー群
           for (let r1 = rRanges[a1][0]; r1 <= rRanges[a1][1]; r1++) {
             const u0 = 1 - (2 * r1) / N - pad, u1 = 1 - (2 * (r1 + 1)) / N + pad;
             for (let r2 = rRanges[a2][0]; r2 <= rRanges[a2][1]; r2++) {
@@ -1129,6 +1220,7 @@
         this.is_animating = true;
         this.anim_progress = 0;
         this.anim_start_time = performance.now();
+        requestRender();
       }
 
       applyInstantly(axis, ring_idx, dir) {
@@ -1170,6 +1262,7 @@
           [prevAx, prevR, lastAx, lastR] = [lastAx, lastR, ax, r];
         }
         renderHistory();
+        requestRender();
       }
 
       update(now) {
@@ -1332,9 +1425,12 @@
         btn.className = `move-btn${isCompact ? " compact" : ""}${isWhole ? " whole-cube" : ""}`;
         btn.textContent = label;
         btn.onclick = () => rotate(axis, ringIdx, dir);
-        btn.onmouseenter = () => { if (puzzle) puzzle.hoverPreview = { axis, ringIdx, dir }; };
+        btn.onmouseenter = () => { if (puzzle) { puzzle.hoverPreview = { axis, ringIdx, dir }; requestRender(); } };
         btn.onmouseleave = () => {
-          if (puzzle?.hoverPreview?.axis === axis && puzzle.hoverPreview.ringIdx === ringIdx) puzzle.hoverPreview = null;
+          if (puzzle?.hoverPreview?.axis === axis && puzzle.hoverPreview.ringIdx === ringIdx) {
+            puzzle.hoverPreview = null;
+            requestRender();
+          }
         };
         return btn;
       };
@@ -1399,6 +1495,7 @@
       $("zoomRange").value = scale.toFixed(1);
       $("zoomVal").textContent = scale.toFixed(1) + "x";
       updateCursor();
+      requestRender();
     }
 
     function setZoomAt(newScale, cx, cy) {
@@ -1456,7 +1553,7 @@
     canvas.addEventListener("dblclick", e => {
       if (!puzzle) return;
       const pt = clientToCanvas(e.clientX, e.clientY);
-      if (isIn3DBox(pt)) { camYaw = DEFAULT_3D.yaw; camPitch = DEFAULT_3D.pitch; return; }
+      if (isIn3DBox(pt)) { camYaw = DEFAULT_3D.yaw; camPitch = DEFAULT_3D.pitch; requestRender(); return; }
       const loc = toLocal(pt.x, pt.y);
       if (findSlot(loc.x, loc.y) === -1) resetZoom();
     });
@@ -1465,7 +1562,7 @@
       if (!puzzle) return;
       if (e.touches?.length === 2) {
         drag.mode = "pinch";
-        puzzle.hoverPreview = null;
+        if (puzzle.hoverPreview) { puzzle.hoverPreview = null; requestRender(); }
         const p1 = clientToCanvas(e.touches[0].clientX, e.touches[0].clientY);
         const p2 = clientToCanvas(e.touches[1].clientX, e.touches[1].clientY);
         drag.pinchDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
@@ -1525,6 +1622,7 @@
       if (drag.mode === "orbit") {
         camYaw = drag.yaw + (pt.x - drag.sx) * 0.015;
         camPitch = Math.max(-1.4, Math.min(1.4, drag.pitch + (pt.y - drag.sy) * 0.015));
+        requestRender();
       } else if (drag.mode === "ring") {
         const loc = toLocal(pt.x, pt.y);
         const dx = loc.x - drag.lx, dy = loc.y - drag.ly, d = Math.hypot(dx, dy);
@@ -1538,7 +1636,11 @@
             if (Math.abs(proj) > maxP) { maxP = Math.abs(proj); best = c; dir = proj > 0 ? 1 : -1; }
           }
           if (best) {
-            puzzle.hoverPreview = { axis: best.ax, ringIdx: best.r, dir };
+            const prev = puzzle.hoverPreview;
+            if (!prev || prev.axis !== best.ax || prev.ringIdx !== best.r || prev.dir !== dir) {
+              puzzle.hoverPreview = { axis: best.ax, ringIdx: best.r, dir };
+              requestRender();
+            }
             if (d > thresh && maxP > thresh * 0.65) {
               rotate(best.ax, best.r, dir);
               drag.mode = null;
@@ -1550,9 +1652,14 @@
         puzzle.offsetX = pt.x - drag.sx;
         puzzle.offsetY = pt.y - drag.sy;
         clampOffsets();
+        requestRender();
       } else if (!e.touches) {
         drag.hover3D = isIn3DBox(pt);
-        puzzle.hoveredSlotIdx = drag.hover3D ? -1 : findSlot(toLocal(pt.x, pt.y).x, toLocal(pt.x, pt.y).y);
+        const nextSlot = drag.hover3D ? -1 : findSlot(toLocal(pt.x, pt.y).x, toLocal(pt.x, pt.y).y);
+        if (nextSlot !== puzzle.hoveredSlotIdx) {
+          puzzle.hoveredSlotIdx = nextSlot;
+          requestRender();
+        }
       }
 
       updateCursor();
@@ -1562,14 +1669,21 @@
     function onDragEnd(e) {
       if (e?.touches?.length > 0) return;
       drag.mode = null;
-      if (puzzle) puzzle.hoverPreview = null;
+      if (puzzle?.hoverPreview) {
+        puzzle.hoverPreview = null;
+        requestRender();
+      }
       updateCursor();
     }
 
     canvas.addEventListener("mousedown", onDragStart);
     canvas.addEventListener("mousemove", onDragMove);
     canvas.addEventListener("mouseup", onDragEnd);
-    canvas.addEventListener("mouseleave", () => { drag.hover3D = false; if (puzzle) puzzle.hoveredSlotIdx = -1; onDragEnd(); });
+    canvas.addEventListener("mouseleave", () => {
+      drag.hover3D = false;
+      if (puzzle && puzzle.hoveredSlotIdx !== -1) { puzzle.hoveredSlotIdx = -1; requestRender(); }
+      onDragEnd();
+    });
     canvas.addEventListener("touchstart", onDragStart, { passive: false });
     canvas.addEventListener("touchmove", onDragMove, { passive: false });
     canvas.addEventListener("touchend", onDragEnd);
@@ -1599,10 +1713,11 @@
       updateModeButtons(size);
       rebuildMovesMaps(size);
       clearHistory();
-      resetZoom();
       puzzle = new MatrixGearPuzzle(size);
       createControls(size);
+      resetZoom();
       renderHistory();
+      requestRender();
     }
 
     function submitCustomN() {
@@ -1635,13 +1750,14 @@
       currentMode = data.size;
       updateModeButtons(currentMode);
       rebuildMovesMaps(currentMode);
-      resetZoom();
       puzzle = new MatrixGearPuzzle(currentMode);
       createControls(currentMode);
       puzzle.ball_colors = [...data.ball_colors];
       moveHistory = [...(data.moveHistory || [])];
       puzzle.state_history = [...(data.state_history || [])];
+      resetZoom();
       renderHistory();
+      requestRender();
       return true;
     }
 
@@ -1729,6 +1845,7 @@
       if (!puzzle || isBusy()) return;
       puzzle.reset_puzzle_colors();
       clearHistory();
+      requestRender();
     }
 
     function undoPuzzle() {
@@ -1736,6 +1853,7 @@
       puzzle.ball_colors = puzzle.state_history.pop();
       moveHistory.pop();
       renderHistory();
+      requestRender();
     }
 
     function parseSequence(str) {
@@ -1772,15 +1890,10 @@
 
     $("sequenceInput").addEventListener("keypress", e => { if (e.key === "Enter") playSequence(); });
 
-    function gameLoop(now) {
-      if (puzzle) { puzzle.update(now); puzzle.draw(ctx); }
-      requestAnimationFrame(gameLoop);
-    }
-
     window.onload = () => {
+      initPWA();
       applyLocalization();
       switchMode(3);
-      requestAnimationFrame(gameLoop);
     };
   </script>
 </body>
