@@ -56,7 +56,7 @@
       gap: 8px;
     }
 
-    /* 繝｢繝ｼ繝蛾∈謚槭ち繝� */
+    /* モード選択タブ */
     .mode-selector {
       width: 100%;
       display: flex;
@@ -125,7 +125,7 @@
       transition: cursor 0.1s;
     }
 
-    /* 繧ｭ繝｣繝ｳ繝舌せ荳翫�繧ｪ繝ｼ繝舌�繝ｬ繧､UI */
+    /* キャンバス上のオーバーレイUI */
     .canvas-overlay-top-left,
     .canvas-overlay-top-right,
     .canvas-overlay-bottom-left,
@@ -174,7 +174,7 @@
       background: rgba(29, 78, 216, 0.96);
     }
 
-    /* 繧ｹ繝��繧ｿ繧ｹ繝舌ャ繧ｸ�域焔謨ｰ繝ｻ螳梧�陦ｨ遉ｺ�� */
+    /* ステータスバッジ（手数・完成表示） */
     .status-pill {
       padding: 5px 10px;
       font-size: 12px;
@@ -193,7 +193,7 @@
       background: rgba(6, 78, 59, 0.72);
     }
 
-    /* 繧ｺ繝ｼ繝���｡ｨ遉ｺ繝��繝ｫ繝舌� */
+    /* ズーム＆表示ツールバー */
     .toolbar-bar {
       display: flex;
       flex-wrap: wrap;
@@ -289,7 +289,7 @@
       }
     }
 
-    /* 繧ｳ繝ｳ繝医Ο繝ｼ繝ｫ繝代ロ繝ｫ */
+    /* コントロールパネル */
     .controls {
       width: 100%;
       display: flex;
@@ -503,7 +503,7 @@
     }
     .clear-history-btn:hover { background-color: #333c52; color: white; }
 
-    /* 繝医�繧ｹ繝磯�夂衍 */
+    /* トースト通知 */
     .toast {
       position: fixed;
       bottom: 18px;
@@ -533,7 +533,7 @@
       color: #fecaca;
     }
 
-    /* 繝｢繝ｼ繝�繝ｫ繝�繧､繧｢繝ｭ繧ｰ */
+    /* モーダルダイアログ */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -630,7 +630,7 @@
         <button class="mode-btn" onclick="switchMode(4)" id="mode-4">4x4</button>
         <button class="mode-btn" onclick="switchMode(5)" id="mode-5">5x5</button>
         <button class="mode-btn" onclick="openCustomModal()" id="mode-custom" data-i18n="customN">NxN</button>
-        <button class="mode-btn utility-btn" onclick="openSaveLoadModal()" id="save-load-utility-btn" data-i18n="saveLoad" title="Save & Restore">沈</button>
+        <button class="mode-btn utility-btn" onclick="openSaveLoadModal()" id="save-load-utility-btn" data-i18n="saveLoad" title="Save & Restore">💾</button>
       </div>
 
       <div class="canvas-area">
@@ -640,7 +640,7 @@
         </div>
         <div class="canvas-overlay-bottom-left">
           <span class="status-pill" id="moveCountBadge">0 moves</span>
-          <span class="status-pill solved" id="solvedBadge" style="display:none;" data-i18n="solved">笨� Solved</span>
+          <span class="status-pill solved" id="solvedBadge" style="display:none;" data-i18n="solved">✓ Solved</span>
         </div>
         <div class="canvas-overlay-bottom-right">
           <button class="overlay-btn" id="copyImgBtn" onclick="copyCanvasImage()">
@@ -654,10 +654,10 @@
         <canvas id="puzzleCanvas"></canvas>
       </div>
 
-      <!-- 繧ｺ繝ｼ繝���｡ｨ遉ｺ險ｭ螳壹ヰ繝ｼ -->
+      <!-- ズーム＆表示設定バー -->
       <div class="toolbar-bar">
         <div class="zoom-group">
-          <span class="zoom-label" data-i18n="zoomLabel">剥</span>
+          <span class="zoom-label" data-i18n="zoomLabel">🔍</span>
           <input type="range" id="zoomRange" min="1" max="5" step="0.1" value="1" oninput="adjustZoom(this.value)">
           <span id="zoomVal" class="zoom-val">1.0x</span>
           <button class="tool-chip" onclick="resetZoom()" data-i18n="zoomReset">1:1</button>
@@ -674,7 +674,7 @@
       <div id="dynamic-controls"></div>
 
       <div class="history-row">
-        <div class="history-label" data-i18n="history">糖:</div>
+        <div class="history-label" data-i18n="history">📜:</div>
         <div id="historyDisplay"></div>
         <button class="copy-history-btn" id="copyHistoryBtn" onclick="copyHistory()" title="Copy History">
           <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -701,7 +701,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- N蜈･蜉帙ム繧､繧｢繝ｭ繧ｰ -->
+  <!-- N入力ダイアログ -->
   <div class="modal-overlay" id="customModal">
     <div class="modal-content">
       <h3 data-i18n="customNTitle">Enter cube size (N)</h3>
@@ -713,10 +713,10 @@
     </div>
   </div>
 
-  <!-- 繧ｻ繝ｼ繝�/繝ｭ繝ｼ繝臥畑繝｢繝ｼ繝�繝ｫ繝�繧､繧｢繝ｭ繧ｰ -->
+  <!-- セーブ/ロード用モーダルダイアログ -->
   <div class="modal-overlay" id="saveLoadModal">
     <div class="modal-content">
-      <h3 data-i18n="saveLoadTitle">沈 Save & Restore</h3>
+      <h3 data-i18n="saveLoadTitle">💾 Save & Restore</h3>
 
       <p style="font-size: 12px; color: #94a3b8; margin-bottom: 8px;" data-i18n="browserSection">Save/Load to Browser LocalStorage</p>
       <div class="save-load-grid">
@@ -752,22 +752,22 @@
 
   <script>
     // =========================================================================
-    // 繝ｭ繝ｼ繧ｫ繝ｩ繧､繧ｺ霎樊嶌縺ｨ騾夂衍繝ｦ繝ｼ繝�ぅ繝ｪ繝�ぅ
+    // ローカライズ辞書と通知ユーティリティ
     // =========================================================================
     const i18nDict = {
       en: {
         title: "Speed Cube Simulator (N x N)",
         customN: "NxN",
-        saveLoad: "沈",
+        saveLoad: "💾",
         scramble: "Scramble",
         reset: "Reset",
         image: "Image",
-        solved: "笨� Solved",
+        solved: "✓ Solved",
         movesUnit: "moves",
         labelsBtn: "Labels",
         speedNormal: "Speed: 1x",
         speedFast: "Speed: 2x",
-        history: "糖:",
+        history: "📜:",
         undo: "Undo",
         clearHistory: "Clear History",
         sequencePlaceholder: "e.g., R U R' U' y L' (layers map dynamically)",
@@ -776,7 +776,7 @@
         customNTitle: "Enter cube size (N: 2 - 13)",
         ok: "OK",
         cancel: "Cancel",
-        saveLoadTitle: "沈 Save & Restore",
+        saveLoadTitle: "💾 Save & Restore",
         browserSection: "Save/Load to Browser LocalStorage",
         saveBrowserBtn: "Save to Browser",
         loadBrowserBtn: "Load from Browser",
@@ -809,64 +809,64 @@
         axisA: "A (Top)",
         axisB: "B (Left)",
         axisC: "C (Right)",
-        zoomLabel: "剥",
+        zoomLabel: "🔍",
         zoomReset: "1:1"
       },
       ja: {
-        title: "繧ｭ繝･繝ｼ繝悶す繝溘Η繝ｬ繝ｼ繧ｿ繝ｼ (N x N)",
+        title: "キューブシミュレーター (N x N)",
         customN: "NxN",
-        saveLoad: "沈",
-        scramble: "繧ｷ繝｣繝�ヵ繝ｫ",
-        reset: "繝ｪ繧ｻ繝�ヨ",
-        image: "逕ｻ蜒上さ繝斐�",
-        solved: "笨� 螳梧�",
-        movesUnit: "謇�",
-        labelsBtn: "繝ｩ繝吶Ν",
-        speedNormal: "騾溷ｺｦ: 讓呎ｺ�",
-        speedFast: "騾溷ｺｦ: 鬮倬��",
-        history: "糖:",
+        saveLoad: "💾",
+        scramble: "シャッフル",
+        reset: "リセット",
+        image: "画像コピー",
+        solved: "✓ 完成",
+        movesUnit: "手",
+        labelsBtn: "ラベル",
+        speedNormal: "速度: 標準",
+        speedFast: "速度: 高速",
+        history: "📜:",
         undo: "Undo",
-        clearHistory: "繧ｯ繝ｪ繧｢",
-        sequencePlaceholder: "萓�: R U R' U' y L' (螻､縺ｯ蜍慕噪縺ｫ繝槭ャ繝�)",
-        run: "螳溯｡�",
-        step: "1謇矩�ｲ繧�",
-        customNTitle: "繧ｭ繝･繝ｼ繝悶し繧､繧ｺ (2縲�13) 繧貞�蜉�",
+        clearHistory: "クリア",
+        sequencePlaceholder: "例: R U R' U' y L' (層は動的にマップ)",
+        run: "実行",
+        step: "1手進む",
+        customNTitle: "キューブサイズ (2〜13) を入力",
         ok: "OK",
-        cancel: "繧ｭ繝｣繝ｳ繧ｻ繝ｫ",
-        saveLoadTitle: "沈 菫晏ｭ倥→蠕ｩ蜈�",
-        browserSection: "繝悶Λ繧ｦ繧ｶ縺ｮ荳�譎りｨ俶�(LocalStorage)縺ｸ縺ｮ菫晏ｭ�/繝ｭ繝ｼ繝�",
-        saveBrowserBtn: "繝悶Λ繧ｦ繧ｶ縺ｫ荳�譎ゆｿ晏ｭ�",
-        loadBrowserBtn: "荳�譎ゆｿ晏ｭ倥°繧芽ｪｭ霎ｼ",
-        statusNoSave: "菫晏ｭ伜ｱ･豁ｴ縺後≠繧翫∪縺帙ｓ",
-        statusParseError: "菫晏ｭ倥ョ繝ｼ繧ｿ縺ｮ隗｣譫舌お繝ｩ繝ｼ",
-        statusLastSaved: "譛�邨ゆｿ晏ｭ�: {date} ({size}x{size})",
-        fileSection: "繝輔ぃ繧､繝ｫ縺ｨ縺励※逶ｴ謗･菫晏ｭ�/隱ｭ霎ｼ (繧ｹ繝槭�謗ｨ螂ｨ)",
-        saveFileBtn: ".txt繝輔ぃ繧､繝ｫ縺ｫ菫晏ｭ�",
-        loadFileBtn: ".txt繝輔ぃ繧､繝ｫ縺九ｉ隱ｭ霎ｼ",
-        codeSection: "螟夜Κ繝�く繧ｹ繝茨ｼ井ｿ晏ｭ倡畑繧ｳ繝ｼ繝会ｼ峨�繧､繝ｳ繝昴�繝�/繧ｨ繧ｯ繧ｹ繝昴�繝�",
-        codePlaceholder: "縺薙％縺ｫ繧ｻ繝ｼ繝悶ョ繝ｼ繧ｿ繧定ｲｼ繧贋ｻ倥￠繧九°縲√さ繝斐�縺励※縺上□縺輔＞縲�",
-        exportCodeBtn: "繧ｳ繝ｼ繝画嶌縺榊�縺�",
-        importCodeBtn: "繧ｳ繝ｼ繝峨°繧芽ｪｭ霎ｼ",
-        close: "髢峨§繧�",
-        alertInvalidN: "2縺九ｉ13縺ｮ髢薙�豁｣縺励＞謨ｰ蛟､繧貞�蜉帙＠縺ｦ縺上□縺輔＞縲�",
-        alertInvalidFormat: "繧ｨ繝ｩ繝ｼ: 菫晏ｭ倥ョ繝ｼ繧ｿ縺ｮ蠖｢蠑上′豁｣縺励￥縺ゅｊ縺ｾ縺帙ｓ縲�",
-        alertBrowserSaveSuccess: "繝悶Λ繧ｦ繧ｶ縺ｫ荳�譎ゆｿ晏ｭ倥＠縺ｾ縺励◆��",
-        alertBrowserSaveFail: "菫晏ｭ倥↓螟ｱ謨励＠縺ｾ縺励◆: ",
-        alertBrowserNoSave: "繝悶Λ繧ｦ繧ｶ縺ｫ菫晏ｭ倥＆繧後◆繝��繧ｿ縺瑚ｦ九▽縺九ｊ縺ｾ縺帙ｓ縲�",
-        alertBrowserLoadFail: "隱ｭ縺ｿ霎ｼ縺ｿ縺ｫ螟ｱ謨励＠縺ｾ縺励◆: ",
-        alertFileSaveFail: "繝輔ぃ繧､繝ｫ縺ｮ菫晏ｭ倥↓螟ｱ謨励＠縺ｾ縺励◆: ",
-        alertFileLoadFail: "繝輔ぃ繧､繝ｫ縺ｮ隱ｭ霎ｼ縺ｫ螟ｱ謨励＠縺ｾ縺励◆: ",
-        alertFileError: "繝輔ぃ繧､繝ｫ縺ｮ隱ｭ縺ｿ霎ｼ縺ｿ荳ｭ縺ｫ繧ｨ繝ｩ繝ｼ縺檎匱逕溘＠縺ｾ縺励◆縲�",
-        alertExportSuccess: "繧ｻ繝ｼ繝悶さ繝ｼ繝峨ｒ繧ｯ繝ｪ繝��繝懊�繝峨↓繧ｳ繝斐�縺励∪縺励◆��",
-        alertExportFail: "繧ｨ繧ｯ繧ｹ繝昴�繝医↓螟ｱ謨励＠縺ｾ縺励◆: ",
-        alertImportPlaceholder: "繧､繝ｳ繝昴�繝医☆繧九さ繝ｼ繝峨ｒ蜈･蜉帙＠縺ｦ縺上□縺輔＞縲�",
-        alertImportFail: "繧ｳ繝ｼ繝峨�隱ｭ霎ｼ縺ｫ螟ｱ謨励＠縺ｾ縺励◆: ",
-        alertNoSequence: "譛牙柑縺ｪ蝗櫁ｻ｢險伜捷縺瑚ｦ九▽縺九ｊ縺ｾ縺帙ｓ縲�",
-        alertImgCopySupport: "縺薙�迺ｰ蠅�〒縺ｯ繧ｯ繝ｪ繝��繝懊�繝峨∈縺ｮ逕ｻ蜒上さ繝斐�縺ｫ髱槫ｯｾ蠢懊〒縺吶��",
-        axisA: "A (荳�)",
-        axisB: "B (蟾ｦ)",
-        axisC: "C (蜿ｳ)",
-        zoomLabel: "剥",
+        cancel: "キャンセル",
+        saveLoadTitle: "💾 保存と復元",
+        browserSection: "ブラウザの一時記憶(LocalStorage)への保存/ロード",
+        saveBrowserBtn: "ブラウザに一時保存",
+        loadBrowserBtn: "一時保存から読込",
+        statusNoSave: "保存履歴がありません",
+        statusParseError: "保存データの解析エラー",
+        statusLastSaved: "最終保存: {date} ({size}x{size})",
+        fileSection: "ファイルとして直接保存/読込 (スマホ推奨)",
+        saveFileBtn: ".txtファイルに保存",
+        loadFileBtn: ".txtファイルから読込",
+        codeSection: "外部テキスト（保存用コード）のインポート/エクスポート",
+        codePlaceholder: "ここにセーブデータを貼り付けるか、コピーしてください。",
+        exportCodeBtn: "コード書き出し",
+        importCodeBtn: "コードから読込",
+        close: "閉じる",
+        alertInvalidN: "2から13の間の正しい数値を入力してください。",
+        alertInvalidFormat: "エラー: 保存データの形式が正しくありません。",
+        alertBrowserSaveSuccess: "ブラウザに一時保存しました！",
+        alertBrowserSaveFail: "保存に失敗しました: ",
+        alertBrowserNoSave: "ブラウザに保存されたデータが見つかりません。",
+        alertBrowserLoadFail: "読み込みに失敗しました: ",
+        alertFileSaveFail: "ファイルの保存に失敗しました: ",
+        alertFileLoadFail: "ファイルの読込に失敗しました: ",
+        alertFileError: "ファイルの読み込み中にエラーが発生しました。",
+        alertExportSuccess: "セーブコードをクリップボードにコピーしました！",
+        alertExportFail: "エクスポートに失敗しました: ",
+        alertImportPlaceholder: "インポートするコードを入力してください。",
+        alertImportFail: "コードの読込に失敗しました: ",
+        alertNoSequence: "有効な回転記号が見つかりません。",
+        alertImgCopySupport: "この環境ではクリップボードへの画像コピーに非対応です。",
+        axisA: "A (上)",
+        axisB: "B (左)",
+        axisC: "C (右)",
+        zoomLabel: "🔍",
         zoomReset: "1:1"
       }
     };
@@ -905,7 +905,7 @@
     }
 
     // =========================================================================
-    // 繧ｭ繝｣繝ｳ繝舌せ繝ｻ迥ｶ諷狗ｮ｡逅�
+    // キャンバス・状態管理
     // =========================================================================
     const canvas = document.getElementById("puzzleCanvas");
     const ctx = canvas.getContext("2d");
@@ -914,7 +914,7 @@
     const HEIGHT = 700;
     let currentDpr = 1;
 
-    // 蜿ｳ荳企嚆縺ｮ3D繧ｦ繧｣繧ｸ繧ｧ繝�ヨ鬆伜沺�医く繝｣繝ｳ繝舌せ隲也炊蠎ｧ讓� 1000x700��
+    // 右上隅の3Dウィジェット領域（キャンバス論理座標 1000x700）
     const CUBE3D_BOX = { x: 804, y: 12, w: 184, h: 184 };
     const DEFAULT_3D_YAW = -0.62;
     const DEFAULT_3D_PITCH = 0.50;
@@ -1083,14 +1083,14 @@
         if (!blob) return;
         try {
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-          btn.innerHTML = '笨� Copied';
+          btn.innerHTML = '✓ Copied';
           btn.style.backgroundColor = 'rgba(5, 150, 105, 0.9)';
           setTimeout(() => {
             btn.innerHTML = originalHTML;
             btn.style.backgroundColor = '';
           }, 1800);
         } catch (err) {
-          btn.innerHTML = '笶� Failed';
+          btn.innerHTML = '❌ Failed';
           btn.style.backgroundColor = 'rgba(220, 38, 38, 0.9)';
           setTimeout(() => {
             btn.innerHTML = originalHTML;
@@ -1119,10 +1119,10 @@
     }
 
     // =========================================================================
-    // 霆ｽ驥�3D繧ｭ繝･繝ｼ繝匁緒逕ｻ�域ｭ｣蟆�ｽｱ + 閭碁擇繧ｫ繝ｪ繝ｳ繧ｰ + O(1)繧ｹ繝ｩ繝門�蜑ｲ��
+    // 軽量3Dキューブ描画（正射影 + 背面カリング + O(1)スラブ分割）
     // =========================================================================
-    // 蠎ｧ讓咏ｳｻ: +X=R(C霆ｸ r=0), +Y=U(A霆ｸ r=0), +Z=F(B霆ｸ r=0)
-    // 蜷�擇縺ｮ豕慕ｷ壹→縲�2D繧ｹ繝ｭ繝�ヨ (r1, r2) 縺ｸ縺ｮ蟇ｾ蠢懷ｮ夂ｾｩ
+    // 座標系: +X=R(C軸 r=0), +Y=U(A軸 r=0), +Z=F(B軸 r=0)
+    // 各面の法線と、2Dスロット (r1, r2) への対応定義
     const CUBE_FACES = [
       { id: "R", n: [1, 0, 0],  off: 0, fixedAxis: "C", fixedR: 0 },
       { id: "L", n: [-1, 0, 0], off: 1, fixedAxis: "C", fixedR: -1 },
@@ -1139,7 +1139,7 @@
       const scale = bw * 0.275;
       const N = puz.size;
 
-      // 閭梧勹繝代ロ繝ｫ�亥濠騾乗�繧ｬ繝ｩ繧ｹ鬚ｨ��
+      // 背景パネル（半透明ガラス風）
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(bx, by, bw, bh, 12);
@@ -1149,21 +1149,21 @@
       ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
       ctx.stroke();
 
-      // 繧ｫ繝｡繝ｩ蝗櫁ｻ｢縺ｮ荳芽ｧ帝未謨ｰ繧剃ｺ句燕險育ｮ�
+      // カメラ回転の三角関数を事前計算
       const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
       const cosP = Math.cos(camPitch), sinP = Math.sin(camPitch);
 
-      // 轤ｹ (x,y,z) 縺ｫ繧｢繝九Γ繝ｼ繧ｷ繝ｧ繝ｳ蝗櫁ｻ｢縺ｨ繧ｫ繝｡繝ｩ蝗櫁ｻ｢繧帝←逕ｨ
+      // 点 (x,y,z) にアニメーション回転とカメラ回転を適用
       const transformPt = (x, y, z, rotAxis, cosR, sinR) => {
-        if (rotAxis === "C") { // X霆ｸ蜻ｨ繧�
+        if (rotAxis === "C") { // X軸周り
           const ty = y * cosR - z * sinR;
           z = y * sinR + z * cosR;
           y = ty;
-        } else if (rotAxis === "A") { // Y霆ｸ蜻ｨ繧�
+        } else if (rotAxis === "A") { // Y軸周り
           const tx = x * cosR + z * sinR;
           z = -x * sinR + z * cosR;
           x = tx;
-        } else if (rotAxis === "B") { // Z霆ｸ蜻ｨ繧�
+        } else if (rotAxis === "B") { // Z軸周り
           const tx = x * cosR - y * sinR;
           y = x * sinR + y * cosR;
           x = tx;
@@ -1189,13 +1189,13 @@
         }
       };
 
-      // 逶ｴ譁ｹ菴薙せ繝ｩ繝� [x0..x1, y0..y1, z0..z1] 縺ｨ縲√◎縺ｮ陦ｨ髱｢荳翫�繧ｹ繝�ャ繧ｫ繝ｼ繧呈緒逕ｻ
+      // 直方体スラブ [x0..x1, y0..y1, z0..z1] と、その表面上のステッカーを描画
       // rRanges = { A:[rMin,rMax], B:[rMin,rMax], C:[rMin,rMax] }
       const drawSlab = (rRanges, rotAxis, rotAngle) => {
         const cosR = rotAngle ? Math.cos(rotAngle) : 1;
         const sinR = rotAngle ? Math.sin(rotAngle) : 0;
 
-        // 螻､繧､繝ｳ繝�ャ繧ｯ繧ｹ r (0..N-1) 縺ｯ蠎ｧ讓� [1 - 2*(r+1)/N, 1 - 2*r/N]
+        // 層インデックス r (0..N-1) は座標 [1 - 2*(r+1)/N, 1 - 2*r/N]
         const x1 = 1 - (2 * rRanges.C[0]) / N, x0 = 1 - (2 * (rRanges.C[1] + 1)) / N;
         const y1 = 1 - (2 * rRanges.A[0]) / N, y0 = 1 - (2 * (rRanges.A[1] + 1)) / N;
         const z1 = 1 - (2 * rRanges.B[0]) / N, z0 = 1 - (2 * (rRanges.B[1] + 1)) / N;
@@ -1204,11 +1204,11 @@
 
         for (const face of CUBE_FACES) {
           const [nx, ny, nz] = face.n;
-          // 豕慕ｷ壹�Z謌仙��医き繝｡繝ｩ謇句燕蜷代″縺具ｼ峨〒閭碁擇繧ｫ繝ｪ繝ｳ繧ｰ
+          // 法線のZ成分（カメラ手前向きか）で背面カリング
           const tn = transformPt(nx, ny, nz, rotAxis, cosR, sinR);
           if (tn[2] <= 0.001) continue;
 
-          // 繧ｹ繝ｩ繝悶�隧ｲ蠖馴擇4鬆らせ�磯ｻ偵＞繝励Λ繧ｹ繝√ャ繧ｯ譛ｬ菴難ｼ�
+          // スラブの該当面4頂点（黒いプラスチック本体）
           let corners;
           if (face.id === "R") corners = [[x1, y1, z1], [x1, y1, z0], [x1, y0, z0], [x1, y0, z1]];
           else if (face.id === "L") corners = [[x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [x0, y0, z0]];
@@ -1220,12 +1220,12 @@
           const projCorners = corners.map(c => transformPt(c[0], c[1], c[2], rotAxis, cosR, sinR));
           drawPoly(projCorners, "#0d111a", "rgba(255,255,255,0.12)", 0.8);
 
-          // 縺薙�繧ｹ繝ｩ繝夜擇縺後く繝･繝ｼ繝悶�螟冶｡ｨ髱｢縺ｧ縺ｪ縺代ｌ縺ｰ�亥屓霆｢譎ゅ�蛻�ｊ蜿｣縺ｪ繧会ｼ蛾ｻ貞｡励ｊ縺ｮ縺ｿ縺ｧ邨ゆｺ�
+          // このスラブ面がキューブの外表面でなければ（回転時の切り口なら）黒塗りのみで終了
           const targetR = face.fixedR === -1 ? N - 1 : 0;
           const fixedRange = rRanges[face.fixedAxis];
           if (targetR < fixedRange[0] || targetR > fixedRange[1]) continue;
 
-          // 螟冶｡ｨ髱｢縺ｮ繧ｹ繝�ャ繧ｫ繝ｼ鄒､繧呈緒逕ｻ
+          // 外表面のステッカー群を描画
           const hp = puz.hoverPreview;
           if (face.id === "R" || face.id === "L") {
             const xVal = face.id === "R" ? 1 : -1;
@@ -1300,24 +1300,24 @@
         drawSlab(fullRange, null, 0);
       } else {
         const ax = puz.active_axis;
-        // 2D縺ｮ dir=+1 縺ｯ蜷�ｭ｣霆ｸ縺九ｉ隕九※譎りｨ亥屓繧� (-90ﾂｰ)
+        // 2Dの dir=+1 は各正軸から見て時計回り (-90°)
         const angle = -puz.anim_direction * (Math.PI / 2) * puz.anim_progress;
 
         if (puz.active_ring_idxs.length === N) {
-          // 蜈ｨ菴灘屓霆｢
+          // 全体回転
           drawSlab(fullRange, ax, angle);
         } else {
-          // 蜊倅ｸ�螻､蝗櫁ｻ｢�壽怙螟ｧ3繧ｹ繝ｩ繝悶ｒ螂･縺九ｉ謇句燕縺ｸO(1)鬆�〒謠冗判
+          // 単一層回転：最大3スラブを奥から手前へO(1)順で描画
           const rActive = puz.active_ring_idxs[0];
           const slabs = [];
           if (rActive > 0) slabs.push({ min: 0, max: rActive - 1, rot: false });
           slabs.push({ min: rActive, max: rActive, rot: true });
           if (rActive < N - 1) slabs.push({ min: rActive + 1, max: N - 1, rot: false });
 
-          // 蝗櫁ｻ｢霆ｸ縺ｮ豁｣譁ｹ蜷代�繧ｯ繝医Ν (r=0蛛ｴ) 縺後き繝｡繝ｩ謇句燕繧貞髄縺�※縺�ｋ縺句愛螳�
+          // 回転軸の正方向ベクトル (r=0側) がカメラ手前を向いているか判定
           const axisVec = ax === "C" ? [1, 0, 0] : (ax === "A" ? [0, 1, 0] : [0, 0, 1]);
           const axisZ = transformPt(axisVec[0], axisVec[1], axisVec[2], null, 1, 0)[2];
-          // axisZ > 0 縺ｪ繧� r=0蛛ｴ縺梧焔蜑阪↑縺ｮ縺ｧ r 縺悟､ｧ縺阪＞�亥･･�蛾��↓謠上￥
+          // axisZ > 0 なら r=0側が手前なので r が大きい（奥）順に描く
           if (axisZ > 0) slabs.reverse();
 
           for (const s of slabs) {
@@ -1328,7 +1328,7 @@
         }
       }
 
-      // 繧ｳ繝ｼ繝翫�繝ｩ繝吶Ν�域而縺医ａ縺ｫ陦ｨ遉ｺ��
+      // コーナーラベル（控えめに表示）
       ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
       ctx.textAlign = "left";
@@ -1338,7 +1338,7 @@
     }
 
     // =========================================================================
-    // 繝代ぜ繝ｫ譛ｬ菴薙け繝ｩ繧ｹ
+    // パズル本体クラス
     // =========================================================================
     class MatrixGearPuzzle {
       constructor(size) {
@@ -1794,7 +1794,7 @@
         };
         const axisBright = { A: "#f87171", B: "#60a5fa", C: "#34d399" };
 
-        // 1. 繝ｪ繝ｳ繧ｰ謠冗判
+        // 1. リング描画
         for (const [axis, center] of Object.entries(this.centers)) {
           for (let r_idx = 0; r_idx < this.radii.length; r_idx++) {
             const r = this.radii[r_idx];
@@ -1819,7 +1819,7 @@
           }
         }
 
-        // 2. 繝帙ヰ繝ｼ繝励Ξ繝薙Η繝ｼ遏｢蜊ｰ
+        // 2. ホバープレビュー矢印
         if (this.hoverPreview && !this.is_animating) {
           const { axis, ringIdx, dir } = this.hoverPreview;
           const [cx, cy] = this.centers[axis];
@@ -1828,7 +1828,7 @@
           this.drawDirectionArrow(ctx, cx, cy, targetR, ang, dir, "#ffffff");
         }
 
-        // 3. 繝ｬ繧､繝､繝ｼ繝ｩ繝吶Ν
+        // 3. レイヤーラベル
         if (showLabels) {
           const fontSize = this.size > 9 ? 12 : (this.size > 6 ? 16 : 22);
           ctx.font = `700 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
@@ -1865,7 +1865,7 @@
           }
         }
 
-        // 4. 繝懊�繝ｫ謠冗判
+        // 4. ボール描画
         if (this.is_animating) {
           const moving_srcs = new Set(this.animated_elements.map(item => item.src_idx));
           for (let idx = 0; idx < this.slots.length; idx++) {
@@ -1891,7 +1891,7 @@
 
         ctx.restore();
 
-        // 5. 蜿ｳ荳企嚆縺ｮ3D繧ｭ繝･繝ｼ繝悶ｒ繧ｪ繝ｼ繝舌�繝ｬ繧､謠冗判
+        // 5. 右上隅の3Dキューブをオーバーレイ描画
         if (show3D) {
           drawMini3DCube(ctx, this);
         }
@@ -1920,7 +1920,7 @@
     }
 
     // =========================================================================
-    // 繧ｳ繝ｳ繝医Ο繝ｼ繝ｫ逕滓�
+    // コントロール生成
     // =========================================================================
     function bindPreviewEvents(btn, axis, ringIdx, dir) {
       btn.addEventListener("mouseenter", () => {
@@ -2024,7 +2024,7 @@
     }
 
     // =========================================================================
-    // 繧ｭ繝｣繝ｳ繝舌せ謫堺ｽ懶ｼ�2D繝ｪ繝ｳ繧ｰ蝗櫁ｻ｢ / 繧ｺ繝ｼ繝���ヱ繝ｳ / 3D繧ｭ繝･繝ｼ繝冶ｦ也せ蝗櫁ｻ｢��
+    // キャンバス操作（2Dリング回転 / ズーム＆パン / 3Dキューブ視点回転）
     // =========================================================================
     let isDragging = false;
     let isRotatingRing = false;
@@ -2168,7 +2168,7 @@
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
       const pt = clientToCanvas(clientX, clientY);
 
-      // 3D繧ｭ繝･繝ｼ繝夜�伜沺蜀��繝峨Λ繝�げ縺ｪ繧芽ｦ也せ蝗櫁ｻ｢繝｢繝ｼ繝�
+      // 3Dキューブ領域内のドラッグなら視点回転モード
       if (isIn3DBox(pt)) {
         isOrbiting3D = true;
         orbitStartX = pt.x;
@@ -2336,7 +2336,7 @@
     }
 
     // =========================================================================
-    // 繝｢繝ｼ繝牙�譖ｿ繝ｻ繧ｻ繝ｼ繝�/繝ｭ繝ｼ繝峨�繧ｷ繝ｼ繧ｱ繝ｳ繧ｹ螳溯｡�
+    // モード切替・セーブ/ロード・シーケンス実行
     // =========================================================================
     function switchMode(size) {
       if (puzzle && (puzzle.is_animating || puzzle.move_queue.length > 0)) return;
